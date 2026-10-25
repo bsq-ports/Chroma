@@ -174,7 +174,9 @@ void Chroma::Component::StartEvent(GlobalNamespace::BeatmapCallbacksController* 
 
   auto duration = eventAD.duration;
 
-  auto bpm = TracksStatic::bpmController->currentBpm; // spawnController->get_currentBpm()
+  auto* bpmController = TracksStatic::GetBpmController(callbackController);
+  if (!bpmController) return;
+  auto bpm = bpmController->currentBpm;
 
   duration = 60.0F * duration / bpm;
 

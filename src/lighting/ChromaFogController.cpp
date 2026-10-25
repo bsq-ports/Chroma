@@ -36,9 +36,17 @@ void Chroma::ChromaFogController::clearInstance() {
 }
 
 void ChromaFogController::OnDestroy() {
-  bloomFog->set_transitionFogParams(nullptr);
+  if (auto fog = UnityW<BloomFogSO>(bloomFog);
+      fog && _transitionFogParams && fog->_transitionFogParams.unsafe_ptr() == _transitionFogParams) {
+    // The setter updates shader state while the environment is being torn down.
+    // Only detach our own parameters; a new environment may already own the fog.
+    fog->_transitionFogParams = nullptr;
+    fog->_transition = 0;
+  }
   Destroy(_transitionFogParams);
-  _instance = nullptr;
+  _transitionFogParams = nullptr;
+  bloomFog = nullptr;
+  if (_instance == this) _instance = nullptr;
 }
 
 void ChromaFogController::AssignTrack(TrackW track) {
@@ -52,6 +60,8 @@ void ChromaFogController::Awake() {
     bloomFog = fogs.at(0);
   }
 
+  if (!UnityW<BloomFogSO>(bloomFog)) return;
+
   _transitionFogParams = ScriptableObject::CreateInstance<BloomFogEnvironmentParams*>();
   BloomFogEnvironmentParams const* defaultParams = bloomFog->get_defaultForParams();
   _transitionFogParams->attenuation = defaultParams->attenuation;
@@ -62,6 +72,8 @@ void ChromaFogController::Awake() {
 }
 
 void Chroma::ChromaFogController::Update() {
+  if (!UnityW<BloomFogSO>(bloomFog)) return;
+
   if (!_track) {
     ChromaLogger::Logger.error("Track is null");
     CJDLogger::Logger.fmtLog<Paper::LogLevel::INF>("Fog track is null!");

@@ -1,5 +1,6 @@
 #include "hooks/LightSwitchEventEffect.hpp"
 #include "lighting/ChromaGradientController.hpp"
+#include "tracks/shared/StaticHolders.hpp"
 
 #include "GlobalNamespace/BeatmapObjectSpawnController.hpp"
 #include "GlobalNamespace/BeatmapCallbacksController.hpp"
@@ -60,13 +61,17 @@ void ChromaGradientController::CancelGradient(GlobalNamespace::BasicBeatmapEvent
 }
 
 Sombrero::FastColor ChromaGradientController::AddGradient(ChromaEventData::GradientObjectData const& gradientObject,
-                                                          GlobalNamespace::BasicBeatmapEventType id, float time) {
+                                                          GlobalNamespace::BasicBeatmapEventType id, float time,
+                                                          GlobalNamespace::BeatmapCallbacksController* callbackController) {
   CancelGradient(id);
 
   float duration = gradientObject.Duration;
   Sombrero::FastColor const& initcolor = gradientObject.StartColor;
   Sombrero::FastColor const& endcolor = gradientObject.EndColor;
   Functions easing = gradientObject.Easing;
+  auto* bpmController = TracksStatic::GetBpmController(callbackController);
+  if (!bpmController) return initcolor;
+  duration = 60.0f * duration / bpmController->currentBpm;
 
   auto it = getInstance()->Gradients.try_emplace(id.value__, ChromaGradientEvent(initcolor, endcolor, time, duration, id, easing));
   // Grab by reference since assignment copies to the map
@@ -74,7 +79,7 @@ Sombrero::FastColor ChromaGradientController::AddGradient(ChromaEventData::Gradi
   auto const& newGradientEvent = it.first->second;
   bool erased = false;
 
-  auto r = newGradientEvent.Interpolate(erased, ChromaController::CallbacksController->_songTime);
+  auto r = newGradientEvent.Interpolate(erased, callbackController->_songTime);
 
   if (erased) {
     getInstance()->Gradients.erase(it.first);
