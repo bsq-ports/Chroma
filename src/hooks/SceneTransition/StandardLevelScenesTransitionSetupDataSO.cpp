@@ -1,46 +1,47 @@
-#include "Chroma.hpp"
-
-#include "custom-json-data/shared/CustomBeatmapData.h"
-#include "GlobalNamespace/StandardLevelScenesTransitionSetupDataSO.hpp"
-#include "GlobalNamespace/OverrideEnvironmentSettings.hpp"
-#include "GlobalNamespace/ColorScheme.hpp"
-#include "GlobalNamespace/GameplayModifiers.hpp"
+#include "GlobalNamespace/GameMode.hpp"
+#include "GlobalNamespace/StandardLevelScenesTransitionSetupData.hpp"
+#include "GlobalNamespace/EnvironmentsListModel.hpp"
+#include "GlobalNamespace/BeatmapKey.hpp"
 #include "GlobalNamespace/PlayerSpecificSettings.hpp"
-#include "GlobalNamespace/PracticeSettings.hpp"
-#include "GlobalNamespace/NoteController.hpp"
-#include "GlobalNamespace/RecordingToolManager.hpp"
-#include "GlobalNamespace/BeatmapLevelSO.hpp"
-#include "colorizer/NoteColorizer.hpp"
-#include "UnityEngine/Space.hpp"
-#include "UnityEngine/Transform.hpp"
-
+#include "GlobalNamespace/BeatmapLevel.hpp"
+#include "System/ValueTuple_3.hpp"
+#include "custom-json-data/shared/CustomBeatmapData.h"
+#include "beatsaber-hook/shared/hooking.hpp"
+#include "Chroma.hpp"
 #include "hooks/SceneTransition/SceneTransitionHelper.hpp"
 
-using namespace CustomJSONData;
 using namespace GlobalNamespace;
-using namespace UnityEngine;
 using namespace Chroma;
-using namespace System;
 
-MAKE_HOOK_MATCH(StandardLevelScenesTransitionSetupDataSO_Init,
-                &StandardLevelScenesTransitionSetupDataSO::InitAndSetupScenes, void,
-                StandardLevelScenesTransitionSetupDataSO* self,
-                ::GlobalNamespace::PlayerSpecificSettings* playerSpecificSettings, ::StringW backButtonText,
-                bool startPaused) {
-  auto customBeatmapLevel = il2cpp_utils::try_cast<SongCore::SongLoader::CustomBeatmapLevel>(self->get_beatmapLevel());
-  if (!customBeatmapLevel) {
-    StandardLevelScenesTransitionSetupDataSO_Init(self, playerSpecificSettings, backButtonText, startPaused);
-    return;
-  }
-
-  // TODO: Fix environment override
-  SceneTransitionHelper::Patch(customBeatmapLevel.value(), self->beatmapKey, self->targetEnvironmentInfo);
-
-  StandardLevelScenesTransitionSetupDataSO_Init(self, playerSpecificSettings, backButtonText, startPaused);
+MAKE_HOOK_MATCH(StandardLevelScenesTransitionSetupData_Init, &StandardLevelScenesTransitionSetupData::Init, void,
+                StandardLevelScenesTransitionSetupData* self, ::GlobalNamespace::GameMode gameMode,
+                ::by_ref<const ::GlobalNamespace::BeatmapKey> beatmapKey, ::GlobalNamespace::BeatmapLevel* beatmapLevel,
+                ::GlobalNamespace::OverrideEnvironmentSettings* overrideEnvironmentSettings,
+                ::GlobalNamespace::ColorScheme* playerOverrideColorScheme, bool playerOverrideLightshowColors,
+                ::GlobalNamespace::GameplayModifiers* gameplayModifiers,
+                ::GlobalNamespace::PlayerSpecificSettings* playerSpecificSettings,
+                ::GlobalNamespace::PracticeSettings* practiceSettings,
+                ::GlobalNamespace::EnvironmentsListModel* environmentsListModel,
+                ::GlobalNamespace::AudioClipAsyncLoader* audioClipAsyncLoader,
+                ::GlobalNamespace::SettingsManager* settingsManager,
+                ::GlobalNamespace::GameplayAdditionalInformation* gameplayAdditionalInformation,
+                ::GlobalNamespace::BeatmapDataLoader* beatmapDataLoader,
+                ::GlobalNamespace::BeatmapLevelsEntitlementModel* beatmapLevelsEntitlementModel,
+                ::GlobalNamespace::BeatmapLevelsModel* beatmapLevelsModel,
+                ::GlobalNamespace::IBeatmapLevelData* beatmapLevelData) {
+  auto customLevel = i2c::try_cast<SongCore::SongLoader::CustomBeatmapLevel*>(beatmapLevel);
+  auto environment = StandardLevelScenesTransitionSetupData::GetEnvironmentInfo(
+                         *beatmapKey, beatmapLevel, overrideEnvironmentSettings, environmentsListModel)
+                         .Item2.ptr();
+  SceneTransitionHelper::Patch(customLevel, *beatmapKey, environment);
+  StandardLevelScenesTransitionSetupData_Init(
+      self, gameMode, beatmapKey, beatmapLevel, overrideEnvironmentSettings, playerOverrideColorScheme,
+      playerOverrideLightshowColors, gameplayModifiers, playerSpecificSettings, practiceSettings, environmentsListModel,
+      audioClipAsyncLoader, settingsManager, gameplayAdditionalInformation, beatmapDataLoader,
+      beatmapLevelsEntitlementModel, beatmapLevelsModel, beatmapLevelData);
 }
 
-void StandardLevelScenesTransitionSetupDataSOHook() {
-  INSTALL_HOOK(ChromaLogger::Logger, StandardLevelScenesTransitionSetupDataSO_Init);
+void InstallStandardLevelScenesTransitionSetupDataHook() {
+  INSTALL_HOOK(ChromaLogger::Logger, StandardLevelScenesTransitionSetupData_Init);
 }
-
-ChromaInstallHooks(StandardLevelScenesTransitionSetupDataSOHook)
+ChromaInstallHooks(InstallStandardLevelScenesTransitionSetupDataHook);

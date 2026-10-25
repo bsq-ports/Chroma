@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #pragma once
 
 #include "Chroma.hpp"
@@ -198,7 +199,7 @@ template <typename T> inline static constexpr std::optional<T*> ptrToOpt(T* t) {
 /// https://answers.unity.com/questions/1594750/is-there-a-premade-triangle-asset.html
 /// </summary>
 static UnityEngine::Mesh* CreateTriangleMesh() {
-  static SafePtrUnity<UnityEngine::Mesh> mesh;
+  static safe_ptr<UnityEngine::Mesh*> mesh;
   if(mesh) return mesh.ptr();
 
   ArrayW<Sombrero::FastVector3> vertices =
@@ -230,6 +231,6 @@ static UnityEngine::Mesh* CreateTriangleMesh() {
 
 } // namespace ChromaUtils
 
-// TODO: Replace with il2cpp_utils::AssignableFrom<ParentType*>(ChildOrInstanceType)
+// TODO: Replace with i2c::functions::class_is_assignable_from(i2c::class_of<ParentType*>(), ChildOrInstanceType)
 #define ASSIGNMENT_CHECK(ParentType, ChildOrInstanceType)                                                              \
-  ((ParentType) == (ChildOrInstanceType) || il2cpp_functions::class_is_assignable_from(ParentType, ChildOrInstanceType))
+  ((ParentType) == (ChildOrInstanceType) || i2c::functions::class_is_assignable_from(ParentType, ChildOrInstanceType))

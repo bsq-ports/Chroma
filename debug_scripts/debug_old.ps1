@@ -47,7 +47,7 @@ Start-Job -ScriptBlock {
 
 # Stop Beat Saber and start it again
 & adb shell am force-stop com.beatgames.beatsaber
-& adb shell am start -n com.beatgames.beatsaber/com.unity3d.player.UnityPlayerActivity
+& adb shell am start -n com.beatgames.beatsaber/com.unity3d.player.UnityPlayerGameActivity
 # Get Beat Saber PID
 $bsPID = & adb shell pidof com.beatgames.beatsaber
 Write-Output "Waiting for debugger on PID: $bsPID..."

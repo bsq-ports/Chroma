@@ -4,7 +4,7 @@
 #include "custom-json-data/shared/CustomBeatmapData.h"
 #include "tracks/shared/Animation/Animation.h"
 #include "tracks/shared/AssociatedData.h"
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
+#include "beatsaber-hook/shared/rapidjson.hpp"
 
 // Game includes
 #include "GlobalNamespace/BeatmapData.hpp"
@@ -27,14 +27,14 @@ void Chroma::ChromaObjectDataManager::deserialize(CustomJSONData::CustomBeatmapD
   auto* beatmapDataCast = beatmapData;
   bool v2 = beatmapDataCast->v2orEarlier;
 
-  debugSpamLog("Array klass: {}", il2cpp_utils::ClassStandardName(beatmapLines->klass).c_str());
+  debugSpamLog("Array klass: {}", i2c::class_standard_name(beatmapLines->klass).c_str());
 
   TracksAD::BeatmapAssociatedData& beatmapAD = TracksAD::getBeatmapAD(beatmapDataCast->customData);
 
-  static auto* CustomNoteDataKlass = classof(CustomJSONData::CustomNoteData*);
-  static auto* CustomSliderDataKlass = classof(CustomJSONData::CustomSliderData*);
-  static auto* CustomObstacleDataKlass = classof(CustomJSONData::CustomObstacleData*);
-  static auto* CustomWaypointDataKlass = classof(CustomJSONData::CustomWaypointData*);
+  static auto* CustomNoteDataKlass = i2c::class_of<CustomJSONData::CustomNoteData*>();
+  static auto* CustomSliderDataKlass = i2c::class_of<CustomJSONData::CustomSliderData*>();
+  static auto* CustomObstacleDataKlass = i2c::class_of<CustomJSONData::CustomObstacleData*>();
+  static auto* CustomWaypointDataKlass = i2c::class_of<CustomJSONData::CustomWaypointData*>();
 
   for (auto* beatmapObjectData : beatmapData->beatmapObjectDatas) {
     if (beatmapObjectData == nullptr) {
@@ -46,7 +46,7 @@ void Chroma::ChromaObjectDataManager::deserialize(CustomJSONData::CustomBeatmapD
     CustomJSONData::JSONWrapper* objectDynData = nullptr;
 
     if (ASSIGNMENT_CHECK(CustomNoteDataKlass, beatmapObjectData->klass)) {
-      debugSpamLog("Custom note {}", il2cpp_utils::ClassStandardName(beatmapObjectData->klass).c_str());
+      debugSpamLog("Custom note {}", i2c::class_standard_name(beatmapObjectData->klass).c_str());
       auto* customNoteData = reinterpret_cast<CustomJSONData::CustomNoteData*>(beatmapObjectData);
 
       objectDynData = customNoteData->customData;
@@ -59,7 +59,7 @@ void Chroma::ChromaObjectDataManager::deserialize(CustomJSONData::CustomBeatmapD
         chromaObjectData.SpawnEffect = !chromaObjectData.SpawnEffect.value();
       }
     } else if (ASSIGNMENT_CHECK(CustomSliderDataKlass, beatmapObjectData->klass)) {
-      debugSpamLog("Custom slider {}", il2cpp_utils::ClassStandardName(beatmapObjectData->klass).c_str());
+      debugSpamLog("Custom slider {}", i2c::class_standard_name(beatmapObjectData->klass).c_str());
       auto* customNoteData = reinterpret_cast<CustomJSONData::CustomSliderData*>(beatmapObjectData);
 
       objectDynData = customNoteData->customData;
@@ -103,14 +103,14 @@ void Chroma::ChromaObjectDataManager::deserialize(CustomJSONData::CustomBeatmapD
 Chroma::ChromaObjectData* Chroma::getObjectAD(GlobalNamespace::BeatmapObjectData* obj) {
   if (!obj) return nullptr;
 
-  if (auto note = il2cpp_utils::try_cast<CustomJSONData::CustomNoteData>(obj)) {
-    return &getObjectAD(note.value()->customData);
+  if (auto note = i2c::try_cast<CustomJSONData::CustomNoteData*>(obj)) {
+    return &getObjectAD(note->customData);
   }
-  if (auto obstacle = il2cpp_utils::try_cast<CustomJSONData::CustomObstacleData>(obj)) {
-    return &getObjectAD(obstacle.value()->customData);
+  if (auto obstacle = i2c::try_cast<CustomJSONData::CustomObstacleData*>(obj)) {
+    return &getObjectAD(obstacle->customData);
   }
-  if (auto slider = il2cpp_utils::try_cast<CustomJSONData::CustomSliderData>(obj)) {
-    return &getObjectAD(slider.value()->customData);
+  if (auto slider = i2c::try_cast<CustomJSONData::CustomSliderData*>(obj)) {
+    return &getObjectAD(slider->customData);
   }
 
   return nullptr;

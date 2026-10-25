@@ -1,6 +1,6 @@
 $GDB_BIN="libs/arm64-v8a/gdbserver"
 $APP_ID="com.beatgames.beatsaber"
-$APP_ACTIVITY="${APP_ID}/com.unity3d.player.UnityPlayerActivity"
+$APP_ACTIVITY="${APP_ID}/com.unity3d.player.UnityPlayerGameActivity"
 $APP_PWD_DIR="/data/data/${APP_ID}"
 
 echo "[*] Pushing GDB binary"

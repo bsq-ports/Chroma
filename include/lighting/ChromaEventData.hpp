@@ -1,6 +1,6 @@
 #pragma once
 
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
+#include "beatsaber-hook/shared/rapidjson.hpp"
 
 #include "tracks/shared/Animation/Easings.h"
 
@@ -95,11 +95,11 @@ constexpr ChromaEventData& getLightAD(CustomJSONData::JSONWrapper* customData) {
 }
 
 constexpr ChromaEventData* getLightAD(GlobalNamespace::BeatmapEventData* beatmap) {
-  auto customBeatmapEvent = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(beatmap);
+  auto customBeatmapEvent = i2c::try_cast<CustomJSONData::CustomBeatmapEventData*>(beatmap);
   if (!customBeatmapEvent) {
     return nullptr;
   }
-  return &getLightAD(customBeatmapEvent.value()->customData);
+  return &getLightAD(customBeatmapEvent->customData);
 }
 
 } // namespace Chroma

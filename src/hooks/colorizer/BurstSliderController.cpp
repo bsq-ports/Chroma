@@ -47,7 +47,7 @@ MAKE_HOOK_MATCH(BurstSliderGameNoteController_OnDestroy, &BurstSliderGameNoteCon
 }
 
 MAKE_HOOK_MATCH(BurstSliderGameNoteController_Init, &BurstSliderGameNoteController::Init, void, BurstSliderGameNoteController* self,
-                ::GlobalNamespace::NoteData* noteData, ::ByRef<::GlobalNamespace::NoteSpawnData> noteSpawnData,
+                ::GlobalNamespace::NoteData* noteData, ::by_ref<const ::GlobalNamespace::NoteSpawnData> noteSpawnData,
                 ::GlobalNamespace::NoteVisualModifierType noteVisualModifierType, float_t uniformScale) {
   BurstSliderGameNoteController_Init(self, noteData, noteSpawnData, noteVisualModifierType, uniformScale);
 

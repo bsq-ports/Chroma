@@ -43,7 +43,7 @@ static bool DisableDebrisOpt(NoteController* noteController) {
 }
 
 MAKE_HOOK_MATCH(NoteCutEffectSpawner_SpawnNoteCutEffect, &NoteCutCoreEffectsSpawner::SpawnNoteCutEffect, void,
-                NoteCutCoreEffectsSpawner* self, ByRef<GlobalNamespace::NoteCutInfo> noteCutInfo,
+                NoteCutCoreEffectsSpawner* self, by_ref<const GlobalNamespace::NoteCutInfo> noteCutInfo,
                 GlobalNamespace::NoteController* noteController, int sparkleParticlesCount, int explosionParticlesCount) {
   // Do nothing if Chroma shouldn't run
   if (!ChromaController::DoChromaHooks()) {
@@ -61,7 +61,7 @@ MAKE_HOOK_MATCH(NoteCutEffectSpawner_SpawnNoteCutEffect, &NoteCutCoreEffectsSpaw
 }
 
 MAKE_HOOK_MATCH(NoteCutEffectSpawner_SpawnBombCutEffect, &NoteCutCoreEffectsSpawner::SpawnBombCutEffect, void,
-                NoteCutCoreEffectsSpawner* self, ByRef<GlobalNamespace::NoteCutInfo> noteCutInfo,
+                NoteCutCoreEffectsSpawner* self, by_ref<const GlobalNamespace::NoteCutInfo> noteCutInfo,
                 GlobalNamespace::NoteController* noteController) {
   // Do nothing if Chroma shouldn't run
   if (!ChromaController::DoChromaHooks()) {
@@ -109,7 +109,7 @@ MAKE_HOOK_MATCH(BombExplosionEffect_SpawnExplosion, &BombExplosionEffect::SpawnE
 // NoteCutCoreEffectsSpawner::SpawnBombCutEffect has an unused parameter that gets optimized out in assembly
 // Calling the method manually will provide Hook_NoteCutEffectSpawner_SpawnBombCutEffect with the expected parameters
 MAKE_HOOK_MATCH(NoteCutCoreEffectsSpawner_HandleNoteWasCut, &NoteCutCoreEffectsSpawner::HandleNoteWasCut, void,
-                NoteCutCoreEffectsSpawner* self, NoteController* noteController, ByRef<NoteCutInfo> noteCutInfo) {
+                NoteCutCoreEffectsSpawner* self, NoteController* noteController, by_ref<const NoteCutInfo> noteCutInfo) {
   // Do nothing if Chroma shouldn't run
   if (!ChromaController::DoChromaHooks()) {
     return NoteCutCoreEffectsSpawner_HandleNoteWasCut(self, noteController, noteCutInfo);

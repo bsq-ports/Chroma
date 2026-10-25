@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
 #include "main.hpp"
@@ -51,7 +52,7 @@ protected:
 
 public:
   inline static bool ObstacleColorable = false;
-  inline static UnorderedEventCallback<GlobalNamespace::ObstacleControllerBase*, Sombrero::FastColor const&> ObstacleColorChanged;
+  inline static unordered_event_callback<GlobalNamespace::ObstacleControllerBase*, Sombrero::FastColor const&> ObstacleColorChanged;
 
   static ObstacleColorizer& New(GlobalNamespace::ObstacleControllerBase* obstacleController);
 

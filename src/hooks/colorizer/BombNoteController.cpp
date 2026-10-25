@@ -15,7 +15,7 @@ using namespace Chroma;
 using namespace ChromaUtils;
 
 MAKE_HOOK_MATCH(BombNoteController_Init, &BombNoteController::Init, void, BombNoteController* self,
-                ::GlobalNamespace::NoteData* noteData, ::ByRef<::GlobalNamespace::NoteSpawnData> noteSpawnData) {
+                ::GlobalNamespace::NoteData* noteData, ::by_ref<const ::GlobalNamespace::NoteSpawnData> noteSpawnData) {
   BombNoteController_Init(self, noteData, noteSpawnData);
   // Do nothing if Chroma shouldn't run
   if (!ChromaController::DoChromaHooks()) {

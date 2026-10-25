@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
 #include "ObjectColorizer.hpp"
@@ -29,7 +30,7 @@ protected:
 
 public:
   inline static bool BombColorable = false;
-  inline static UnorderedEventCallback<GlobalNamespace::NoteControllerBase*, Sombrero::FastColor const&> BombColorChanged;
+  inline static unordered_event_callback<GlobalNamespace::NoteControllerBase*, Sombrero::FastColor const&> BombColorChanged;
 
   BombColorizer(BombColorizer const&) = delete;
   friend class std::pair<GlobalNamespace::NoteControllerBase const*, BombColorizer>;

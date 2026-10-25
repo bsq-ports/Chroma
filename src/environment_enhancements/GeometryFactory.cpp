@@ -13,7 +13,6 @@
 
 #include "GlobalNamespace/TubeBloomPrePassLight.hpp"
 #include "GlobalNamespace/ParametricBoxController.hpp"
-#include "GlobalNamespace/SaberModelContainer.hpp"
 #include "GlobalNamespace/TubeBloomPrePassLightWithId.hpp"
 #include "Zenject/DiContainer.hpp"
 #include "hooks/LightWithIdManager.hpp"
@@ -49,19 +48,13 @@ GeometryType geometryTypeFromString(std::string_view str) {
   return Chroma::GeometryType::Cube;
 }
 
-GeometryFactory::GeometryFactory(MaterialsManager& materialsManager, bool v2) : materialsManager(materialsManager), v2(v2) {
-  auto* tube = CRASH_UNLESS(Resources::FindObjectsOfTypeAll<TubeBloomPrePassLight*>())->FirstOrDefault();
+GeometryFactory::GeometryFactory(MaterialsManager& materialsManager, bool v2, Zenject::DiContainer* container)
+    : materialsManager(materialsManager), v2(v2) {
+  auto* tube = CRASH_UNLESS(Resources::FindObjectsOfTypeAll<TubeBloomPrePassLight*>()).front_or_default();
 
   if (tube != nullptr) {
     _originalTubeBloomPrePassLight = tube;
   }
-  auto modelContainer = Resources::FindObjectsOfTypeAll<SaberModelContainer*>()->FirstOrDefault();
-  if (modelContainer == nullptr) {
-    CJDLogger::Logger.fmtLog<Paper::LogLevel::ERR>("Could not find a SaberModelContainer in the scene");
-    return;
-  }
-  auto container = modelContainer->_container;
-
   if (container == nullptr) {
     CJDLogger::Logger.fmtLog<Paper::LogLevel::ERR>("Container was null");
     return;

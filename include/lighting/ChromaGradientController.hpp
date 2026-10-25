@@ -12,7 +12,7 @@
 
 #include "GlobalNamespace/BasicBeatmapEventType.hpp"
 
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
+#include "beatsaber-hook/shared/rapidjson.hpp"
 
 #include "ChromaEventData.hpp"
 #include "ChromaController.hpp"

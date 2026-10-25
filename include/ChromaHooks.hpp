@@ -6,7 +6,7 @@
 // needed for ChromaInstallHooks
 #include "ChromaLogger.hpp"
 
-#include "beatsaber-hook/shared/utils/hooking.hpp"
+#include "beatsaber-hook/shared/hooking.hpp"
 
 namespace Chroma {
 class Hooks {

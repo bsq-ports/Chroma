@@ -49,7 +49,7 @@ void ChromaFogController::Awake() {
   ArrayW<BloomFogSO*> fogs = Resources::FindObjectsOfTypeAll<BloomFogSO*>();
 
   if (fogs && fogs.size() > 0) {
-    bloomFog = fogs.get(0);
+    bloomFog = fogs.at(0);
   }
 
   _transitionFogParams = ScriptableObject::CreateInstance<BloomFogEnvironmentParams*>();

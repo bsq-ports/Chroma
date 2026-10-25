@@ -3,9 +3,9 @@
 #include "colorizer/LightColorizer.hpp"
 #include "hooks/LightWithIdManager.hpp"
 
-#include "custom-json-data/shared/VList.h"
+#include "beatsaber-hook/shared/arrayw.hpp"
 
-#include "System/Nullable_1.hpp"
+#include <algorithm>
 
 #include "GlobalNamespace/LightWithIdManager.hpp"
 
@@ -40,23 +40,30 @@ MAKE_HOOK_MATCH(LightWithIdManager_RegisterLight, &LightWithIdManager::RegisterL
   }
 
   auto lightId = lightWithId->get_lightId();
-  if (lightId == -1) {
+  if (lightId < 0 || lightId >= self->_oldMapping.size() ||
+      (lightWithId->get_groupId() != -1 && lightWithId->get_elementId() != -1)) {
+    LightWithIdManager_RegisterLight(self, lightWithId);
     return;
   }
 
-  // [] does not bound check, use get()
-  auto& lights = self->_lights.get(lightId);
-  if (lights == nullptr) {
-    lights = System::Collections::Generic::List_1<::GlobalNamespace::ILightWithId*>::New_ctor(10);
+  auto* lightMap = self->_oldMapping[lightId];
+  if (!lightMap) {
+    lightMap = LightWithIdManager::LightMapData::New_ctor();
+    self->_oldMapping[lightId] = lightMap;
+  }
+  if (!lightMap->lightInstances) {
+    lightMap->lightInstances = ArrayW<ILightWithId*>::New();
   }
 
   lightWithId->__SetIsRegistered();
 
-  if (lights->Contains(lightWithId)) {
-    return;
+  for (auto* light : lightMap->lightInstances) {
+    if (light == lightWithId) {
+      return;
+    }
   }
 
-  int index = lights->get_Count();
+  int index = lightMap->lightInstances.size();
 
   auto registerIt = LightIdRegisterer::NeedToRegister.find(lightWithId);
   ChromaLogger::Logger.fmtLog<Paper::LogLevel::INF>("Queueing register type {} index {} {}", lightWithId->get_lightId(), index,
@@ -79,12 +86,14 @@ MAKE_HOOK_MATCH(LightWithIdManager_RegisterLight, &LightWithIdManager::RegisterL
     n._lightSwitchEventEffect->RegisterLight(lightWithId, index);
   });
 
-  lights->Add(lightWithId);
+  auto lights = lightMap->lightInstances;
+  auto newLights = ArrayW<ILightWithId*>::New(lights.size() + 1);
+  std::copy(lights.begin(), lights.end(), newLights.begin());
+  newLights[lights.size()] = lightWithId;
+  lightMap->lightInstances = newLights;
 
-  self->____lightsToUnregister->Remove(lightWithId);
-
-  auto color = self->_colors.get(lightId);
-  lightWithId->ColorWasSet(color.hasValue ? color.value : Sombrero::FastColor::clear());
+  // Match PC: apply the manager's cached color after Chroma initializes the tween.
+  lightWithId->ColorWasSet(lightMap->hasColor ? lightMap->color : Sombrero::FastColor::clear());
 }
 
 // This breaks if it doesn't run after Awake
@@ -92,7 +101,8 @@ MAKE_HOOK_MATCH(LightWithIdManager_RegisterLight, &LightWithIdManager::RegisterL
 MAKE_HOOK_MATCH(LightWithIdManager_UnregisterLight, &LightWithIdManager::UnregisterLight, void, LightWithIdManager* self,
                 GlobalNamespace::ILightWithId* lightWithId) {
   // Do nothing if Chroma shouldn't run
-  if (!ChromaController::DoChromaHooks() || !Chroma::LightIdRegisterer::canUnregister) {
+  if (!ChromaController::DoChromaHooks() || !Chroma::LightIdRegisterer::canUnregister ||
+      (lightWithId->get_groupId() != -1 && lightWithId->get_elementId() != -1)) {
     LightWithIdManager_UnregisterLight(self, lightWithId);
     return;
   }
@@ -135,12 +145,19 @@ MAKE_HOOK_MATCH(LightWithIdManager_SetColorForId, &LightWithIdManager::SetColorF
     return;
   }
 
-  self->_colors[lightId] = System::Nullable_1(true, color);
-  self->_didChangeSomeColorsThisFrame = true;
-  auto list = VList<GlobalNamespace::ILightWithId*>(self->_lights.get(lightId));
-  if (list == nullptr) {
-    return;
+  if (lightId < 0 || lightId >= self->_oldMapping.size()) return;
+  auto* lightMap = self->_oldMapping[lightId];
+  if (!lightMap) {
+    lightMap = LightWithIdManager::LightMapData::New_ctor();
+    self->_oldMapping[lightId] = lightMap;
   }
+  if (!lightMap->lightInstances) {
+    lightMap->lightInstances = ArrayW<ILightWithId*>::New();
+  }
+  lightMap->color = color;
+  lightMap->hasColor = true;
+  self->_didChangeSomeColorsThisFrame = true;
+  auto list = lightMap->lightInstances;
   for (auto const& lightWithId : list) {
     if ((lightWithId != nullptr) && lightWithId->get_isRegistered()) {
       lightWithId->ColorWasSet(color);

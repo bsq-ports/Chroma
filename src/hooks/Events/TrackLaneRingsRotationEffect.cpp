@@ -17,8 +17,8 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffect_AddRingRotationEffect,
     return;
   }
 
-  static auto* TrackLaneRingsRotationEffectKlass = classof(GlobalNamespace::TrackLaneRingsRotationEffect*);
-  static auto* ChromaTrackLaneRingsRotationEffectKlass = classof(Chroma::ChromaRingsRotationEffect*);
+  static auto* TrackLaneRingsRotationEffectKlass = i2c::class_of<GlobalNamespace::TrackLaneRingsRotationEffect*>();
+  static auto* ChromaTrackLaneRingsRotationEffectKlass = i2c::class_of<Chroma::ChromaRingsRotationEffect*>();
 
   if (self->klass == TrackLaneRingsRotationEffectKlass) {
     return;
@@ -33,8 +33,8 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffect_AddRingRotationEffect,
   TrackLaneRingsRotationEffect_AddRingRotationEffect(self, angle, step, propagationSpeed, flexySpeed);
 }
 
-MAKE_HOOK_FIND_CLASS_UNSAFE_INSTANCE(ChromaRingsRotationEffect_AddRingRotationEffect, "Chroma",
-                                     "ChromaRingsRotationEffect", "AddRingRotationEffect", void,
+MAKE_HOOK(ChromaRingsRotationEffect_AddRingRotationEffect,
+          (i2c::class_of<Chroma::ChromaRingsRotationEffect*>(), "AddRingRotationEffect", true), void,
                                      GlobalNamespace::TrackLaneRingsRotationEffect* self, float angle, float step,
                                      int propagationSpeed, float flexySpeed) {
   reinterpret_cast<Chroma::ChromaRingsRotationEffect*>(self)->AddRingRotationEffectF(
@@ -49,7 +49,7 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffect_FixedUpdate, &TrackLaneRingsRotatio
     return;
   }
 
-  static auto* TrackLaneRingsRotationEffectKlass = classof(GlobalNamespace::TrackLaneRingsRotationEffect*);
+  static auto* TrackLaneRingsRotationEffectKlass = i2c::class_of<GlobalNamespace::TrackLaneRingsRotationEffect*>();
 
   if (self->klass == TrackLaneRingsRotationEffectKlass) {
     return;

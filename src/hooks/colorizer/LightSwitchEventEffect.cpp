@@ -19,7 +19,7 @@ using namespace custom_types::Helpers;
 BeatmapCallbacksController* beatmapCallbacksController;
 
 MAKE_HOOK_MATCH(LightSwitchEventEffect_Start, &LightSwitchEventEffect::Start, void, LightSwitchEventEffect* self) {
-  static auto* ChromaLightSwitchEventEffectKlass = classof(ChromaLightSwitchEventEffect*);
+  static auto* ChromaLightSwitchEventEffectKlass = i2c::class_of<ChromaLightSwitchEventEffect*>();
 
   if (self->klass == ChromaLightSwitchEventEffectKlass) {
     return;
@@ -50,7 +50,8 @@ MAKE_HOOK_MATCH(BeatmapCallbacksController_ManualUpdate, &BeatmapCallbacksContro
 
     auto* basicEvents = CustomJSONData::CustomBeatmapDataCallbackWrapper::New_ctor();
     basicEvents->controller = self;
-    basicEvents->BasicBeatmapEventType = csTypeOf(BasicBeatmapEventData*);
+    basicEvents->BasicBeatmapEventType = i2c::cs_type_of<BasicBeatmapEventData*>();
+    basicEvents->basicBeatmapEventTypeId = BeatmapDataItem::GetTypeId(basicEvents->BasicBeatmapEventType);
     basicEvents->redirectEvent = [](auto* /*controller*/, BeatmapDataItem* item) {
       for (auto const& _lightSwitchEventEffect : ChromaLightSwitchEventEffect::livingLightSwitch) {
         _lightSwitchEventEffect->HandleEvent(static_cast<BasicBeatmapEventData*>(item));
@@ -59,7 +60,8 @@ MAKE_HOOK_MATCH(BeatmapCallbacksController_ManualUpdate, &BeatmapCallbacksContro
 
     auto* boostEvents = CustomJSONData::CustomBeatmapDataCallbackWrapper::New_ctor();
     boostEvents->controller = self;
-    boostEvents->BasicBeatmapEventType = csTypeOf(ColorBoostBeatmapEventData*);
+    boostEvents->BasicBeatmapEventType = i2c::cs_type_of<ColorBoostBeatmapEventData*>();
+    boostEvents->basicBeatmapEventTypeId = BeatmapDataItem::GetTypeId(boostEvents->BasicBeatmapEventType);
     boostEvents->redirectEvent = [](auto* /*controller*/, BeatmapDataItem* item) {
       for (auto const& _lightSwitchEventEffect : ChromaLightSwitchEventEffect::livingLightSwitch) {
         _lightSwitchEventEffect->HandleBoostEvent(static_cast<ColorBoostBeatmapEventData*>(item));

@@ -2,22 +2,23 @@
 
 #include "ChromaController.hpp"
 
-#include "GlobalNamespace/TutorialScenesTransitionSetupDataSO.hpp"
+#include "GlobalNamespace/TutorialScenesTransitionSetupData.hpp"
 
 using namespace CustomJSONData;
 using namespace GlobalNamespace;
 using namespace UnityEngine;
 using namespace Chroma;
 
-MAKE_HOOK_MATCH(TutorialScenesTransitionSetupDataSO_Init, &TutorialScenesTransitionSetupDataSO::Init, void,
-                TutorialScenesTransitionSetupDataSO* self,
-                GlobalNamespace::PlayerSpecificSettings* playerSpecificSettings) {
+MAKE_HOOK_MATCH(TutorialScenesTransitionSetupData_Init, &TutorialScenesTransitionSetupData::Init, void,
+                TutorialScenesTransitionSetupData* self,
+                GlobalNamespace::PlayerSpecificSettings* playerSpecificSettings,
+                GlobalNamespace::GameplayAdditionalInformation* gameplayAdditionalInformation) {
   ChromaController::TutorialMode = true;
-  TutorialScenesTransitionSetupDataSO_Init(self, playerSpecificSettings);
+  TutorialScenesTransitionSetupData_Init(self, playerSpecificSettings, gameplayAdditionalInformation);
 }
 
-void TutorialScenesTransitionSetupDataSOHook() {
-  INSTALL_HOOK(ChromaLogger::Logger, TutorialScenesTransitionSetupDataSO_Init);
+void TutorialScenesTransitionSetupDataHook() {
+  INSTALL_HOOK(ChromaLogger::Logger, TutorialScenesTransitionSetupData_Init);
 }
 
-ChromaInstallHooks(TutorialScenesTransitionSetupDataSOHook)
+ChromaInstallHooks(TutorialScenesTransitionSetupDataHook)

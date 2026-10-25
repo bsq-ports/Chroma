@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #include "environment_enhancements/MaterialsManager.hpp"
 #include "Chroma.hpp"
 #include "ChromaLogger.hpp"
@@ -108,7 +109,7 @@ UnityEngine::Material* Chroma::MaterialsManager::InstantiateSharedMaterial(Shade
   }
   }
   auto shader = // Shader::Find(shaderName);
-      Resources::FindObjectsOfTypeAll<Shader*>().front([&](auto const& e) { return e->get_name() == shaderName; }).value_or(nullptr);
+      Resources::FindObjectsOfTypeAll<Shader*>().front_or_default([&](auto const& e) { return e->get_name() == shaderName; });
   // TODO: Shader.Find or FindObjectsOfTypeAll?
   // https://github.com/Aeroluna/Heck/blob/09af7a46957f3a4ff2968a93f9337a3058e47693/Chroma/EnvironmentEnhancement/MaterialsManager.cs#L25?
 
@@ -229,33 +230,33 @@ std::optional<MaterialInfo> Chroma::MaterialsManager::GetMaterial(rapidjson::Val
 }
 
 UnityEngine::Material* MaterialsManager::GetMaterialTemplate(ShaderType shaderType) {
-  static SafePtrUnity<Material> _standardMaterial;
+  static safe_ptr<Material*> _standardMaterial;
   if (!_standardMaterial) {
     _standardMaterial = InstantiateSharedMaterial(ShaderType::Standard);
   }
-  static SafePtrUnity<Material> _glowingMaterial;
+  static safe_ptr<Material*> _glowingMaterial;
   if (!_glowingMaterial) {
     _glowingMaterial = InstantiateSharedMaterial(ShaderType::Glowing);
   }
 
-  static SafePtrUnity<Material> _opaqueLightMaterial;
+  static safe_ptr<Material*> _opaqueLightMaterial;
   if (!_opaqueLightMaterial) {
     _opaqueLightMaterial = InstantiateSharedMaterial(ShaderType::OpaqueLight);
   }
 
-  static SafePtrUnity<Material> _transparentLightMaterial;
+  static safe_ptr<Material*> _transparentLightMaterial;
   if (!_transparentLightMaterial) {
     _transparentLightMaterial = InstantiateSharedMaterial(ShaderType::TransparentLight);
   }
 
-  static SafePtrUnity<Material> _baseWaterMaterial;
+  static safe_ptr<Material*> _baseWaterMaterial;
   if (!_baseWaterMaterial) {
     _baseWaterMaterial = InstantiateSharedMaterial(ShaderType::BaseWater);
   }
 
-  CJDLogger::Logger.fmtLog<Paper::LogLevel::INF>("Material templates {} {} {} {}", _standardMaterial.isAlive(),
-                                                 _opaqueLightMaterial.isAlive(), _transparentLightMaterial.isAlive(),
-                                                 _baseWaterMaterial.isAlive());
+  CJDLogger::Logger.fmtLog<Paper::LogLevel::INF>("Material templates {} {} {} {}", static_cast<bool>(_standardMaterial),
+                                                 static_cast<bool>(_opaqueLightMaterial), static_cast<bool>(_transparentLightMaterial),
+                                                 static_cast<bool>(_baseWaterMaterial));
 
   Material* originalMaterial = nullptr;
   switch (shaderType) {
@@ -286,7 +287,7 @@ decltype(MaterialsManager::materials) const& MaterialsManager::GetMaterials() co
 
 void MaterialsManager::Reset() {
   for (auto& m : createdMaterials) {
-    if (!m || !m.isAlive()) {
+    if (!m) {
       continue;
     }
     UnityEngine::Object::Destroy(const_cast<UnityEngine::Material*>(m.ptr()));

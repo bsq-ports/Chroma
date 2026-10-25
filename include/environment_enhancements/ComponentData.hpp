@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #pragma once
 
 #include "GlobalNamespace/TrackLaneRingsManager.hpp"
@@ -14,9 +15,9 @@ public:
 // TODO: Maybe custom-type?
 class TrackLaneRingsManagerComponentData : public IComponentData {
 public:
-  SafePtrUnity<GlobalNamespace::TrackLaneRingsManager> OldTrackLaneRingsManager;
+  safe_ptr<GlobalNamespace::TrackLaneRingsManager*> OldTrackLaneRingsManager;
 
-  SafePtrUnity<GlobalNamespace::TrackLaneRingsManager> NewTrackLaneRingsManager;
+  safe_ptr<GlobalNamespace::TrackLaneRingsManager*> NewTrackLaneRingsManager;
 
   ComponentType getComponentType() override;
 };

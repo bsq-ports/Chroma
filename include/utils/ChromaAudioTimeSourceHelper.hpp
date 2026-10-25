@@ -6,7 +6,7 @@
 namespace ChromaTimeSourceHelper {
 
 static float getSongTimeChroma(GlobalNamespace::IAudioTimeSource* timeSource) {
-  static auto* timeSyncControllerClass = classof(GlobalNamespace::AudioTimeSyncController*);
+  static auto* timeSyncControllerClass = i2c::class_of<GlobalNamespace::AudioTimeSyncController*>();
   auto* timeSourceObject = reinterpret_cast<Il2CppObject*>(timeSource);
   if (timeSourceObject->klass == timeSyncControllerClass) {
     auto* timeSyncController = reinterpret_cast<GlobalNamespace::AudioTimeSyncController*>(timeSource);

@@ -1,3 +1,4 @@
+#include <functional>
 #include <algorithm>
 
 #include "Chroma.hpp"
@@ -98,21 +99,15 @@ MAKE_HOOK_MATCH(ParametricBoxController_Refresh, &ParametricBoxController::Refre
   //    il2cpp_utils::RunMethodThrow<void>(materialPropertyBlock, SetFloat, widthStartID, self->widthStart);
   //    il2cpp_utils::RunMethodThrow<void>(materialPropertyBlock, SetFloat, widthEndID, self->widthEnd);
 
-  static auto SetColor = FPtrWrapper<static_cast<void (UnityEngine::MaterialPropertyBlock::*)(int, UnityEngine::Color)>(
-      &UnityEngine::MaterialPropertyBlock::SetColor)>::get();
-  static auto SetFloat = FPtrWrapper<static_cast<void (UnityEngine::MaterialPropertyBlock::*)(int, float)>(
-      &UnityEngine::MaterialPropertyBlock::SetFloat)>::get();
-  static auto SetPropertyBlock = FPtrWrapper<static_cast<void (UnityEngine::Renderer::*)(UnityEngine::MaterialPropertyBlock*)>(
-      &UnityEngine::Renderer::SetPropertyBlock)>::get();
 
-  SetColor(materialPropertyBlock, colorId, color);
-  SetFloat(materialPropertyBlock, alphaStartID, self->alphaStart);
-  SetFloat(materialPropertyBlock, alphaEndID, self->alphaEnd);
-  SetFloat(materialPropertyBlock, widthStartID, self->widthStart);
-  SetFloat(materialPropertyBlock, widthEndID, self->widthEnd);
+  materialPropertyBlock->SetColor(colorId, color);
+  materialPropertyBlock->SetFloat(alphaStartID, self->alphaStart);
+  materialPropertyBlock->SetFloat(alphaEndID, self->alphaEnd);
+  materialPropertyBlock->SetFloat(widthStartID, self->widthStart);
+  materialPropertyBlock->SetFloat(widthEndID, self->widthEnd);
 
-  SetPropertyBlock(self->_meshRenderer, materialPropertyBlock);
-  //    static auto SetPropertyBlock = il2cpp_utils::FindMethodUnsafe(classof(UnityEngine::MeshRenderer*),
+  self->_meshRenderer->SetPropertyBlock(materialPropertyBlock);
+  //    static auto SetPropertyBlock = il2cpp_utils::FindMethodUnsafe(i2c::class_of<UnityEngine::MeshRenderer*>(),
   //    "SetPropertyBlock", 1);
 
   //    il2cpp_utils::RunMethodThrow<void>(self->meshRenderer, SetPropertyBlock, materialPropertyBlock);

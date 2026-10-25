@@ -1,3 +1,4 @@
+#include <functional>
 #include "Chroma.hpp"
 #include "lighting/ChromaRingsRotationEffect.hpp"
 #include "GlobalNamespace/TrackLaneRingsRotationEffect.hpp"
@@ -56,7 +57,6 @@ void ChromaRingsRotationEffect::FixedUpdate() {
       _trackLaneRingsManager->_rings = ArrayW<UnityW<GlobalNamespace::TrackLaneRing>>();
     }
 
-    static auto SetDestRotation = FPtrWrapper<&GlobalNamespace::TrackLaneRing::SetDestRotation>::get();
 
     // Reverse iterate so we can delete while iterating
     for (auto it = _activeRingRotationEffects.rbegin(); it != _activeRingRotationEffects.rend(); it++) {
@@ -67,7 +67,7 @@ void ChromaRingsRotationEffect::FixedUpdate() {
       auto length = static_cast<int>(rings.size());
 
       while (num < progressPos && num < length) {
-        SetDestRotation(rings.get(num),
+        rings.at(num)->SetDestRotation(
                         ringRotationEffect.RotationAngle + (static_cast<float>(num) * ringRotationEffect.RotationStep),
                         ringRotationEffect.RotationFlexySpeed);
         num++;

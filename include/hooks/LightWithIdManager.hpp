@@ -35,7 +35,11 @@ struct LightIdRegisterer {
 
   static void ForceUnregister(GlobalNamespace::ILightWithId* lightWithId) {
     int lightId = lightWithId->get_lightId();
-    auto lights = VList<GlobalNamespace::ILightWithId*>(lightWithIdManager->_lights.get(lightId));
+    if (!lightWithIdManager || lightId < 0 || lightId >= lightWithIdManager->_oldMapping.size()) return;
+    auto* lightMap = lightWithIdManager->_oldMapping[lightId];
+    if (!lightMap) return;
+    auto lights = lightMap->lightInstances;
+    if (!lights) return;
     int index = -1;
 
     for (auto i = 0; i < lights.size(); i++) {
@@ -46,7 +50,8 @@ struct LightIdRegisterer {
       }
     }
 
-    lights[index] = nullptr; // TODO: handle null
+    if (index < 0) return;
+    lights[index] = nullptr;
     LightIDTableManager::UnregisterIndex(lightId, index);
     LightColorizer::CreateLightColorizerContractByLightID(
         lightId, [lightWithId](LightColorizer& n) { n._lightSwitchEventEffect->UnregisterLight(lightWithId); });

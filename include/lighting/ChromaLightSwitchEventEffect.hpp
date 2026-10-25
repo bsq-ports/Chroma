@@ -1,3 +1,5 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 #include <vector>
 #include <string>
@@ -44,7 +46,7 @@ public:
   Sombrero::FastColor _highlightColor0BoostMult;
   Sombrero::FastColor _highlightColor1BoostMult;
 
-  std::unordered_map<GlobalNamespace::ILightWithId*, SafePtr<Tween::ChromaTween>> ColorTweens;
+  std::unordered_map<GlobalNamespace::ILightWithId*, safe_ptr<Tween::ChromaTween*>> ColorTweens;
 
   Chroma::LightColorizer* lightColorizer;
 
@@ -56,8 +58,8 @@ public:
 public:
   static std::unordered_set<ChromaLightSwitchEventEffect*> livingLightSwitch;
 
-  UnorderedEventCallback<GlobalNamespace::BasicBeatmapEventData*> BeatmapEventDidTrigger;
-  UnorderedEventCallback<> DidRefresh;
+  unordered_event_callback<GlobalNamespace::BasicBeatmapEventData*> BeatmapEventDidTrigger;
+  unordered_event_callback<> DidRefresh;
 
   // improve speed, avoid codegen
   Sombrero::FastColor GetNormalColor(int beatmapEventValue, bool colorBoost);

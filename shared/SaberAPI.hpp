@@ -1,6 +1,10 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
-#include "beatsaber-hook/shared/utils/typedefs-wrappers.hpp"
+#include "beatsaber-hook/shared/safeptr.hpp"
+#include "beatsaber-hook/shared/arrayw.hpp"
+#include "beatsaber-hook/shared/listw.hpp"
+#include "beatsaber-hook/shared/stringw.hpp"
 #include "UnityEngine/Color.hpp"
 #include "GlobalNamespace/SaberType.hpp"
 #include "GlobalNamespace/SaberModelContainer.hpp"
@@ -117,7 +121,7 @@ public:
   /// This retrieves the callback used for Saber Color changed.
   ///
   /// \return
-  using SaberCallback = UnorderedEventCallback<int, GlobalNamespace::SaberModelController*, Sombrero::FastColor const&>;
+  using SaberCallback = unordered_event_callback<int, GlobalNamespace::SaberModelController*, Sombrero::FastColor const&>;
   static std::optional<std::reference_wrapper<SaberCallback>> getSaberChangedColorCallbackSafe() {
     static auto function = CondDeps::Find<SaberCallback*>(CHROMA_ID, "getSaberChangedColorCallbackSafe");
 
@@ -132,8 +136,7 @@ public:
 
   /// This registers a callback that is called whenever the saber color changes
   /// Do note however that every time a scene changes the callback is erased.
-  using SaberCallbackFunc =
-      ThinVirtualLayer<void(void*, int, GlobalNamespace::SaberModelController*, Sombrero::FastColor)>;
+  using SaberCallbackFunc = SaberCallback::callback_t;
   static void registerSaberCallback(SaberCallbackFunc const& callback) {
     static auto function = CondDeps::Find<void, SaberCallbackFunc const&>(CHROMA_ID, "registerSaberCallbackSafe");
 

@@ -6,7 +6,6 @@
 
 #include <string_view>
 
-template <auto val> using FPtrWrapper = il2cpp_utils::il2cpp_type_check::FPtrWrapper<val>;
 
 
 namespace Chroma {

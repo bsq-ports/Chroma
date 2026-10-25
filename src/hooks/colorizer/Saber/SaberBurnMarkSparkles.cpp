@@ -55,8 +55,8 @@ MAKE_HOOK_MATCH(SaberBurnMarkSparkles_Start, &SaberBurnMarkSparkles::Start, void
     return;
   }
   if (self->_burnMarksPS && self->_burnMarksPS.size() >= 2) {
-    burnMarksPS[0] = self->_burnMarksPS.get(0);
-    burnMarksPS[1] = self->_burnMarksPS.get(1);
+    burnMarksPS[0] = self->_burnMarksPS.at(0);
+    burnMarksPS[1] = self->_burnMarksPS.at(1);
   }
 
   if (subCount == 0) {

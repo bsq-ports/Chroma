@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #pragma once
 
 #include <unordered_map>
@@ -26,10 +27,10 @@ private:
   GlobalNamespace::ParticleSystemEventEffect* _particleSystemEventEffect;
   std::optional<LightColorizer*> lightColorizer;
 
-  SafePtrUnity<GlobalNamespace::MultipliedColorSO> _highlightColor0;
-  SafePtrUnity<GlobalNamespace::MultipliedColorSO> _highlightColor1;
-  SafePtrUnity<GlobalNamespace::MultipliedColorSO> _lightColor0;
-  SafePtrUnity<GlobalNamespace::MultipliedColorSO> _lightColor1;
+  safe_ptr<GlobalNamespace::MultipliedColorSO*> _highlightColor0;
+  safe_ptr<GlobalNamespace::MultipliedColorSO*> _highlightColor1;
+  safe_ptr<GlobalNamespace::MultipliedColorSO*> _lightColor0;
+  safe_ptr<GlobalNamespace::MultipliedColorSO*> _lightColor1;
 
   GlobalNamespace::BasicBeatmapEventType _previousValue;
 

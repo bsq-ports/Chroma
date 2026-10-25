@@ -23,20 +23,20 @@ void Chroma::ChromaEventDataManager::deserialize(CustomJSONData::CustomBeatmapDa
   ChromaLogger::Logger.debug("Deserializing Chroma events, count: {}", beatmapEventDatas.size());
   for (auto* beatmapEvent : beatmapEventDatas) {
 
-    auto customBeatmapEvent = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(beatmapEvent);
+    auto customBeatmapEvent = i2c::try_cast<CustomJSONData::CustomBeatmapEventData*>(beatmapEvent);
 
     if (!customBeatmapEvent) {
       continue;
     }
 
-    if (!customBeatmapEvent.value()->customData) {
+    if (!customBeatmapEvent->customData) {
       continue;
     }
-    auto const& optionalDynData = customBeatmapEvent.value()->customData->value;
+    auto const& optionalDynData = customBeatmapEvent->customData->value;
 
 
     // ASSIGN
-    ChromaEventData& chromaEventData = getLightAD(customBeatmapEvent.value()->customData);
+    ChromaEventData& chromaEventData = getLightAD(customBeatmapEvent->customData);
     if (optionalDynData) {
       rapidjson::Value const& unwrappedData = *optionalDynData;
 
@@ -195,11 +195,11 @@ void Chroma::ChromaEventDataManager::deserialize(CustomJSONData::CustomBeatmapDa
     return;
   }
   for (auto* beatmapEventData : std::ranges::reverse_view(beatmapEventDatas)) {
-    auto basicBeatmapEventDataOpt = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(beatmapEventData);
+    auto basicBeatmapEventDataOpt = i2c::try_cast<CustomJSONData::CustomBeatmapEventData*>(beatmapEventData);
     if (!basicBeatmapEventDataOpt) {
       continue;
     }
-    auto const& basicBeatmapEventData = *basicBeatmapEventDataOpt;
+    auto* basicBeatmapEventData = basicBeatmapEventDataOpt;
     if (!basicBeatmapEventData->customData) {
       ChromaLogger::Logger.warn("Beatmap event at time {} has no custom data, skipping for next same type logic", basicBeatmapEventData->time);
       continue;

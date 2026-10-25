@@ -14,7 +14,7 @@ if ($?) {
     adb push build/libchroma.so /sdcard/ModData/com.beatgames.beatsaber/Modloader/mods/libchroma.so
     if ($?) {
         adb shell am force-stop com.beatgames.beatsaber
-        adb shell am start com.beatgames.beatsaber/com.unity3d.player.UnityPlayerActivity
+        adb shell am start com.beatgames.beatsaber/com.unity3d.player.UnityPlayerGameActivity
         if ($log.IsPresent) {
             $timestamp = Get-Date -Format "MM-dd HH:mm:ss.fff"
             adb logcat -c

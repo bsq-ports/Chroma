@@ -25,7 +25,7 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffectSpawner_Start, &TrackLaneRingsRotati
     return;
   }
 
-  static auto* TrackLaneRingsRotationEffectKlass = classof(TrackLaneRingsRotationEffect*);
+  static auto* TrackLaneRingsRotationEffectKlass = i2c::class_of<TrackLaneRingsRotationEffect*>();
 
   if (self->_trackLaneRingsRotationEffect->klass == TrackLaneRingsRotationEffectKlass) {
     auto oldRotationEffect = self->_trackLaneRingsRotationEffect;
@@ -79,7 +79,7 @@ void origHandleBeatmapObjectCallbackControllerBeatmapEventDidTrigger(GlobalNames
   }
   debugSpamLog("Track lane klass {}", self->_trackLaneRingsRotationEffect->klass->name);
 
-  static auto* ChromaRingsRotationEffectKlass = classof(ChromaRingsRotationEffect*);
+  static auto* ChromaRingsRotationEffectKlass = i2c::class_of<ChromaRingsRotationEffect*>();
 
   auto rotationEffect = self->_trackLaneRingsRotationEffect;
 
@@ -112,7 +112,7 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffectSpawner_HandleBeatmapObjectCallbackC
   //                      : 1);
 
   if (beatmapEventData->basicBeatmapEventType == self->_beatmapEventType) {
-    auto beatmapEventDataOpt = il2cpp_utils::try_cast<CustomBeatmapEventData>(beatmapEventData);
+    auto beatmapEventDataOpt = i2c::try_cast<CustomBeatmapEventData*>(beatmapEventData);
 
     // Not found
     if (!beatmapEventDataOpt) {
@@ -120,7 +120,7 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffectSpawner_HandleBeatmapObjectCallbackC
       return;
     }
 
-    auto const& chromaData = getLightAD(beatmapEventDataOpt.value()->customData);
+    auto const& chromaData = getLightAD(beatmapEventDataOpt->customData);
 
     debugSpamLog("Doing stuff with custom Data ring");
 

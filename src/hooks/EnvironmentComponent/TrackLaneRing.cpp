@@ -1,3 +1,4 @@
+#include <functional>
 #include "main.hpp"
 #include "Chroma.hpp"
 #include "ChromaController.hpp"
@@ -63,9 +64,8 @@ MAKE_HOOK_MATCH(TrackLaneRing_LateUpdateRing, &TrackLaneRing::LateUpdateRing, vo
 
   float interpolatedZRot = self->_prevRotZ + ((self->_rotZ - self->_prevRotZ) * interpolationFactor);
 
-  static auto AngleAxis = FPtrWrapper<&Sombrero::FastQuaternion::AngleAxis>::get();
 
-  Sombrero::FastQuaternion rotationZOffset = AngleAxis(interpolatedZRot, Sombrero::FastVector3::forward());
+  Sombrero::FastQuaternion rotationZOffset = Sombrero::FastQuaternion::AngleAxis(interpolatedZRot, Sombrero::FastVector3::forward());
   Sombrero::FastQuaternion rot = rotation * rotationZOffset;
 
   self->transform->set_localRotation(rot);

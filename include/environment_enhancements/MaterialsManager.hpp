@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #pragma once
 
 #include "custom-json-data/shared/CustomBeatmapData.h"
@@ -27,15 +28,15 @@ bool IsLightType(ShaderType shaderType);
 
 struct MaterialInfo {
   MaterialInfo(ShaderType shaderType, std::string_view shaderTypeStr,
-               SafePtrUnity<UnityEngine::Material> const& material, std::optional<TracksAD::TracksVector> track)
+               safe_ptr<UnityEngine::Material*> const& material, std::optional<TracksAD::TracksVector> track)
       : ShaderType(shaderType), ShaderTypeStr(shaderTypeStr), Material(material), Track(std::move(track)) {
-    CRASH_UNLESS(material.isAlive());
+    CRASH_UNLESS(static_cast<bool>(material));
   }
 
   ShaderType ShaderType;
   std::string ShaderTypeStr;
 
-  SafePtrUnity<UnityEngine::Material> Material;
+  safe_ptr<UnityEngine::Material*> Material;
 
   std::optional<TracksAD::TracksVector> Track;
 };
@@ -54,7 +55,7 @@ struct MaterialsManager {
   static UnityEngine::Material* GetMaterialTemplate(ShaderType shaderType);
 
 public:
-  inline static std::vector<SafePtrUnity<UnityEngine::Material>> createdMaterials;
+  inline static std::vector<safe_ptr<UnityEngine::Material*>> createdMaterials;
 
   static void Reset();
 

@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #pragma once
 
 #include "MaterialsManager.hpp"
@@ -13,12 +14,12 @@
 namespace Chroma {
 struct EnvironmentMaterialManager {
 
-  inline static std::unordered_map<ShaderType, SafePtrUnity<UnityEngine::Material>> EnvironmentMaterials;
+  inline static std::unordered_map<ShaderType, safe_ptr<UnityEngine::Material*>> EnvironmentMaterials;
 
   static std::optional<UnityEngine::Material*> getMaterial(ShaderType shaderType);
 
   static custom_types::Helpers::Coroutine Activate();
 
-  static SafePtrUnity<UnityEngine::Shader> waterLit;
+  static safe_ptr<UnityEngine::Shader*> waterLit;
 };
 } // namespace Chroma

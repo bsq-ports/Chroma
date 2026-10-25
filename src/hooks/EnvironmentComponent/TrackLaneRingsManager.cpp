@@ -38,8 +38,8 @@ static TrackLaneRing* QueueInject(DiContainer* container, TrackLaneRing* prefab)
   auto injectables = VList<UnityW<UnityEngine::MonoBehaviour>>::New();
   ZenUtilInternal::GetInjectableMonoBehavioursUnderGameObject(trackLaneRing->get_gameObject(), injectables);
 
-  for (auto const& i : injectables) {
-    container->QueueForInject(i);
+  for (auto& i : injectables) {
+    container->QueueForInject(i.ptr());
   }
 
   return trackLaneRing;

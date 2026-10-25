@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
 #include "ObjectColorizer.hpp"
@@ -35,7 +36,7 @@ protected:
 
 public:
   inline static bool SliderColorable = false;
-  inline static UnorderedEventCallback<GlobalNamespace::SliderController*, Sombrero::FastColor const&,
+  inline static unordered_event_callback<GlobalNamespace::SliderController*, Sombrero::FastColor const&,
                                        GlobalNamespace::ColorType>
       SliderColorChanged;
   inline static std::unordered_map<GlobalNamespace::SliderController const*, SliderColorizer> Colorizers;

@@ -13,12 +13,12 @@ using namespace custom_types::Helpers;
 using namespace GlobalNamespace;
 
 MAKE_HOOK_MATCH(BeatmapObjectManager_NoteCutEvent, &BeatmapObjectManager::HandleNoteControllerNoteWasCut, void,
-                BeatmapObjectManager* self, NoteController* noteController, ByRef<NoteCutInfo> noteCutInfo) {
+                BeatmapObjectManager* self, NoteController* noteController, by_ref<const NoteCutInfo> noteCutInfo) {
   if (!ChromaController::DoChromaHooks()) {
     BeatmapObjectManager_NoteCutEvent(self, noteController, noteCutInfo);
     return;
   }
-  NoteColorizer::ColorizeSaber(noteController, noteCutInfo.heldRef);
+  NoteColorizer::ColorizeSaber(noteController, *noteCutInfo);
   BeatmapObjectManager_NoteCutEvent(self, noteController, noteCutInfo);
 }
 

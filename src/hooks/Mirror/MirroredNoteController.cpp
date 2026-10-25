@@ -19,31 +19,33 @@ using namespace Chroma;
 using namespace UnityEngine;
 
 template <>
-struct ::il2cpp_utils::il2cpp_type_check::MetadataGetter<
+struct i2c::metadata_getter<
     &GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>::UpdatePositionAndRotation> {
-  static constexpr std::size_t size = 0xFABC; // random garbage
-  constexpr static std::size_t addrs = 0x260faf4; // random garbage
+  // Legacy placeholders for MATCH's compile-time checks; the target is resolved below.
+  static constexpr std::size_t size = 0xFABC;
+  static constexpr std::size_t addrs = 0x260faf4;
 
-  static MethodInfo const* methodInfo() {
-    return il2cpp_utils::FindMethod(classof(GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>*),
-                                    "UpdatePositionAndRotation");
+  static MethodInfo const* method_info() {
+    return i2c::find_method(i2c::class_of<GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>*>(),
+                            { "UpdatePositionAndRotation", 0 });
   }
 };
 
 template <>
-struct ::il2cpp_utils::il2cpp_type_check::MetadataGetter<
+struct i2c::metadata_getter<
     &GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>::UpdatePositionAndRotation> {
-  static constexpr std::size_t size = 0xFABC;     // random garbage
-  constexpr static std::size_t addrs = 0x260faf4; // random garbage
+  // Legacy placeholders for MATCH's compile-time checks; the target is resolved below.
+  static constexpr std::size_t size = 0xFABC;
+  static constexpr std::size_t addrs = 0x260faf4;
 
-  static MethodInfo const* methodInfo() {
-    return il2cpp_utils::FindMethod(classof(GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>*),
-                                    "UpdatePositionAndRotation");
+  static MethodInfo const* method_info() {
+    return i2c::find_method(i2c::class_of<GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>*>(),
+                            { "UpdatePositionAndRotation", 0 });
   }
 };
 
 void UpdateMirror(NoteControllerBase* noteController, GlobalNamespace::NoteControllerBase* followedNote) {
-  static auto* MirroredBombNoteControllerKlass = classof(MirroredBombNoteController*);
+  static auto* MirroredBombNoteControllerKlass = i2c::class_of<MirroredBombNoteController*>();
   if (ASSIGNMENT_CHECK(MirroredBombNoteControllerKlass, noteController->klass)) {
     BombColorizer::ColorizeBomb(noteController, BombColorizer::GetBombColorizer(followedNote)->getColor());
   } else {
@@ -80,8 +82,8 @@ MAKE_HOOK_MATCH(MirroredNoteController_UpdatePositionAndRotationCubeGeneric,
 }
 
 void MirroredNoteControllerHook() {
-  auto* iNoteGeneric = classof(GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>*);
-  auto* iNoteCubeGeneric = classof(GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>*);
+  auto* iNoteGeneric = i2c::class_of<GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>*>();
+  auto* iNoteCubeGeneric = i2c::class_of<GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>*>();
 
   INSTALL_HOOK(ChromaLogger::Logger, MirroredNoteController_UpdatePositionAndRotationGeneric);
   INSTALL_HOOK(ChromaLogger::Logger, MirroredNoteController_UpdatePositionAndRotationCubeGeneric);

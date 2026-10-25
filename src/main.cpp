@@ -4,10 +4,10 @@
 #include <cstdlib>
 
 // Third-party library includes
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
-#include "beatsaber-hook/shared/utils/logging.hpp" // Required for ChromaLogger
-#include "beatsaber-hook/shared/config/config-utils.hpp"
-#include "beatsaber-hook/shared/utils/il2cpp-functions.hpp"
+#include "beatsaber-hook/shared/rapidjson.hpp"
+#include "beatsaber-hook/shared/utils.hpp" // Required for ChromaLogger
+#include "beatsaber-hook/shared/config.hpp"
+#include "beatsaber-hook/shared/api.hpp"
 #include "bsml/shared/BSML.hpp"
 #include "bsml/shared/BSML/GameplaySetup/MenuType.hpp"
 #include "bsml/shared/BSML/SharedCoroutineStarter.hpp"
@@ -49,7 +49,7 @@ extern "C" void setup(CModInfo* info) {
 }
 
 extern "C" void late_load() {
-  il2cpp_functions::Init();
+  i2c::functions::initialize();
 
   BSML::Register::RegisterMainMenu<ModifierViewController*>("Chroma", "Chroma", "Colors!");
   // BSML::Register::RegisterGameplaySetupTab<ModifierViewController*>("Chroma", BSML::MenuType::Solo);

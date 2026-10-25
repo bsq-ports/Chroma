@@ -1,3 +1,4 @@
+#include <functional>
 #pragma once
 
 
@@ -53,24 +54,23 @@ public:
 
 public:
   float GetFirstRingRotationAngleCpp() {
-    static auto GetRotation = il2cpp_utils::il2cpp_type_check::FPtrWrapper<&GlobalNamespace::TrackLaneRing::GetRotation>::get();
-    if (!_trackLaneRingsManager->_rings) {
+    if (!_trackLaneRingsManager->_rings || _trackLaneRingsManager->_rings.empty()) {
       ChromaLogger::Logger.warn("Rings is null why! {} ", fmt::ptr(_trackLaneRingsManager.ptr()));
-      _trackLaneRingsManager->_rings = Array<GlobalNamespace::TrackLaneRing*>::New();
+      // TODO: Should we intentionally allow it to crash here?
+      // return 0;
     }
 
-    return GetRotation(_trackLaneRingsManager->_rings.get(0));
+    return _trackLaneRingsManager->_rings.at(0)->GetRotation();
   }
 
   float GetFirstRingDestinationRotationAngleCpp() {
-    static auto GetDestinationRotation = il2cpp_utils::il2cpp_type_check::FPtrWrapper<&GlobalNamespace::TrackLaneRing::GetDestinationRotation>::get();
-
-    if (!_trackLaneRingsManager->_rings) {
+    if (!_trackLaneRingsManager->_rings || _trackLaneRingsManager->_rings.empty()) {
       ChromaLogger::Logger.warn("Rings is null why! {} ", fmt::ptr(_trackLaneRingsManager.ptr()));
-      _trackLaneRingsManager->_rings = Array<GlobalNamespace::TrackLaneRing*>::New();
+      // TODO: Should we intentionally allow it to crash here?
+      // return 0;
     }
 
-    return GetDestinationRotation(_trackLaneRingsManager->_rings.get(0));
+    return _trackLaneRingsManager->_rings.at(0)->GetDestinationRotation();
   }
 
   DECLARE_INSTANCE_METHOD(void, AddRingRotationEffectF, float angle, float step, float propagationSpeed,

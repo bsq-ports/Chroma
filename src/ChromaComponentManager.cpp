@@ -169,7 +169,7 @@ void Chroma::Component::StartEvent(GlobalNamespace::BeatmapCallbacksController* 
                                    ChromaEvents::AnimateComponentEventData const& eventAD) {
 
   auto beatmap = callbackController->_beatmapData;
-  auto customBeatmap = il2cpp_utils::cast<CustomJSONData::CustomBeatmapData>(beatmap);
+  auto customBeatmap = i2c::cast<CustomJSONData::CustomBeatmapData*>(beatmap);
   auto& beatmapAD = TracksAD::getBeatmapAD(customBeatmap->customData);
 
   auto duration = eventAD.duration;

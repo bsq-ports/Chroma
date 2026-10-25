@@ -14,10 +14,10 @@ using namespace Sombrero;
 Chroma::ParticleColorizer::ParticleColorizer(GlobalNamespace::ParticleSystemEventEffect* particleSystemEventEffect,
                                              GlobalNamespace::BasicBeatmapEventType BasicBeatmapEventType)
     : _particleSystemEventEffect(particleSystemEventEffect) {
-  _lightColor0 = il2cpp_utils::cast<MultipliedColorSO>(particleSystemEventEffect->_lightColor0.ptr());
-  _lightColor1 = il2cpp_utils::cast<MultipliedColorSO>(particleSystemEventEffect->_lightColor1.ptr());
-  _highlightColor0 = il2cpp_utils::cast<MultipliedColorSO>(particleSystemEventEffect->_highlightColor0.ptr());
-  _highlightColor1 = il2cpp_utils::cast<MultipliedColorSO>(particleSystemEventEffect->_highlightColor1.ptr());
+  _lightColor0 = i2c::cast<MultipliedColorSO*>(particleSystemEventEffect->_lightColor0.ptr());
+  _lightColor1 = i2c::cast<MultipliedColorSO*>(particleSystemEventEffect->_lightColor1.ptr());
+  _highlightColor0 = i2c::cast<MultipliedColorSO*>(particleSystemEventEffect->_highlightColor0.ptr());
+  _highlightColor1 = i2c::cast<MultipliedColorSO*>(particleSystemEventEffect->_highlightColor1.ptr());
 
   // not sure when the light colorizer will be made...
   LightColorizer::CreateLightColorizerContract(particleSystemEventEffect->_colorEvent,

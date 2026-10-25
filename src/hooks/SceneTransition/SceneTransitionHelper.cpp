@@ -9,7 +9,7 @@
 #include "ChromaController.hpp"
 #include "lighting/LightIDTableManager.hpp"
 
-#include "GlobalNamespace/BeatmapCharacteristicSO.hpp"
+#include "GlobalNamespace/BeatmapCharacteristicExtensions.hpp"
 #include "GlobalNamespace/BeatmapDifficultySerializedMethods.hpp"
 
 #include "utils/ChromaUtils.hpp"
@@ -100,11 +100,7 @@ bool SceneTransitionHelper::BasicPatch(SongCore::SongLoader::CustomBeatmapLevel*
 
   auto saveData = beatmapLevel->standardLevelInfoSaveDataV2;
 
-  if (!saveData) {
-    return false;
-  }
-
-  auto customSaveInfo = saveData.value()->CustomSaveDataInfo;
+  auto customSaveInfo = beatmapLevel->CustomSaveDataInfo;
 
   if (!customSaveInfo) {
     return false;
@@ -113,7 +109,7 @@ bool SceneTransitionHelper::BasicPatch(SongCore::SongLoader::CustomBeatmapLevel*
   ChromaLogger::Logger.debug("Getting Characteristic and diff");
 
   auto diff =
-      customSaveInfo.value().get().TryGetCharacteristicAndDifficulty(key.beatmapCharacteristic->get_serializedName(), key.difficulty);
+      customSaveInfo.value().get().TryGetCharacteristicAndDifficulty(BeatmapCharacteristicExtensions::SerializedName(key.characteristic), key.difficulty);
 
   if (!diff) {
     return false;
@@ -132,7 +128,7 @@ bool SceneTransitionHelper::BasicPatch(SongCore::SongLoader::CustomBeatmapLevel*
   ChromaLogger::Logger.debug("Setting environment. Chroma Required: {}", chromaRequirement);
 
   // Legacy environment grab from info.dat
-  if (saveData.value()->difficultyBeatmapSets) {
+  if (saveData && saveData.value()->difficultyBeatmapSets) {
     auto diffSaveMap =
         saveData.value()->difficultyBeatmapSets | Select([&](auto&& x) -> ::GlobalNamespace::StandardLevelInfoSaveData::DifficultyBeatmap* {
           // short circuit
@@ -148,16 +144,16 @@ bool SceneTransitionHelper::BasicPatch(SongCore::SongLoader::CustomBeatmapLevel*
 
                    BeatmapDifficulty mapDifficulty;
                    GlobalNamespace::BeatmapDifficultySerializedMethods::BeatmapDifficultyFromSerializedName(y->difficulty,
-                                                                                                            byref(mapDifficulty));
+                                                                                                            by_ref(mapDifficulty));
 
-                   return mapDifficulty == key.difficulty && key.beatmapCharacteristic.isAlive() &&
-                          x->beatmapCharacteristicName == key.beatmapCharacteristic->get_serializedName();
+                   return mapDifficulty == key.difficulty &&
+                          x->beatmapCharacteristicName == BeatmapCharacteristicExtensions::SerializedName(key.characteristic);
                  });
         }) |
         First([](auto x) { return x != nullptr; });
     auto* saveMap = diffSaveMap.value_or(nullptr);
     ChromaLogger::Logger.debug("Savemap", fmt::ptr(saveMap));
-    auto* customDifficultyBeatmap = il2cpp_utils::try_cast<SongCore::CustomJSONData::CustomDifficultyBeatmap>(saveMap).value_or(nullptr);
+    auto* customDifficultyBeatmap = i2c::try_cast<SongCore::CustomJSONData::CustomDifficultyBeatmap*>(saveMap);
 
     // handle environment v2 removal
     if (customDifficultyBeatmap && customDifficultyBeatmap->customData.has_value()) {

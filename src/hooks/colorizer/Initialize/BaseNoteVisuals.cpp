@@ -17,9 +17,9 @@ using namespace Chroma;
 
 bool IsBombType(NoteControllerBase* noteController) {
   static std::unordered_set<Il2CppClass*> bombTypes = {
-    classof(BombNoteController*),
-    classof(MultiplayerConnectedPlayerBombNoteController*),
-    classof(MirroredBombNoteController*),
+    i2c::class_of<BombNoteController*>(),
+    i2c::class_of<MultiplayerConnectedPlayerBombNoteController*>(),
+    i2c::class_of<MirroredBombNoteController*>(),
   };
 
   return bombTypes.contains(noteController->klass);

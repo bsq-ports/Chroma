@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
 #include "Chroma.hpp"
@@ -50,7 +51,7 @@ public:
   SaberColorizer(SaberColorizer const&) = delete;
   static SaberColorizer& New(GlobalNamespace::Saber* saber);
 
-  inline static UnorderedEventCallback<int, GlobalNamespace::SaberModelController*, Sombrero::FastColor const&>
+  inline static unordered_event_callback<int, GlobalNamespace::SaberModelController*, Sombrero::FastColor const&>
       SaberColorChanged;
 
   inline static std::unordered_map<GlobalNamespace::SaberModelController const*, SaberColorizer> Colorizers;

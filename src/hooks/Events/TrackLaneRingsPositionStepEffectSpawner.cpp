@@ -1,3 +1,4 @@
+#include <functional>
 #include "ChromaController.hpp"
 #include "main.hpp"
 #include "Chroma.hpp"
@@ -49,10 +50,9 @@ MAKE_HOOK_MATCH(TrackLaneRingsPositionStepEffectSpawner_HandleBeatmapObjectCallb
   auto rings = self->_trackLaneRingsManager->_rings;
   for (int i = 0; i < rings.size(); i++) {
     float destPosZ = static_cast<float>(i) * num;
-    static auto SetPosition = FPtrWrapper<&GlobalNamespace::TrackLaneRing::SetPosition>::get();
 
     float moveSpeed = GetPrecisionSpeed(self->_moveSpeed, beatmapEventData);
-    SetPosition(rings[i], destPosZ, moveSpeed);
+    rings[i]->SetPosition(destPosZ, moveSpeed);
   }
 }
 

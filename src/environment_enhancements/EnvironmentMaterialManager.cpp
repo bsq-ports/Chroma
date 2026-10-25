@@ -1,14 +1,17 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #include "environment_enhancements/EnvironmentMaterialManager.hpp"
 
 #include "UnityEngine/AddressableAssets/Addressables.hpp"
 #include "UnityEngine/Material.hpp"
 #include "UnityEngine/Object.hpp"
+#include "System/String.hpp"
 #include "UnityEngine/ResourceManagement/AsyncOperations/AsyncOperationHandle_1.hpp"
 #include "UnityEngine/ResourceManagement/ResourceProviders/SceneInstance.hpp"
+#include "UnityEngine/ResourceManagement/ResourceProviders/SceneReleaseMode.hpp"
 #include "UnityEngine/HideFlags.hpp"
 #include "ChromaLogger.hpp"
 
-SafePtrUnity<UnityEngine::Shader> Chroma::EnvironmentMaterialManager::waterLit;
+safe_ptr<UnityEngine::Shader*> Chroma::EnvironmentMaterialManager::waterLit;
 
 custom_types::Helpers::Coroutine Chroma::EnvironmentMaterialManager::Activate() {
   using namespace Sombrero::Linq::Functional;
@@ -23,7 +26,9 @@ custom_types::Helpers::Coroutine Chroma::EnvironmentMaterialManager::Activate() 
 
   auto Load = [](std::string_view environmentName) {
     CJDLogger::Logger.fmtLog<Paper::LogLevel::INF>("Loading environment [{}].", environmentName);
-      return UnityEngine::AddressableAssets::Addressables::LoadSceneAsync(reinterpret_cast<System::String*>(static_cast<Il2CppString*>(StringW(environmentName))), UnityEngine::SceneManagement::LoadSceneMode::Additive, true, 100);
+    return UnityEngine::AddressableAssets::Addressables::LoadSceneAsync(
+        static_cast<System::String*>(StringW(environmentName)), UnityEngine::SceneManagement::LoadSceneMode::Additive,
+        true, 100, UnityEngine::ResourceManagement::ResourceProviders::SceneReleaseMode::ReleaseSceneWhenSceneUnloaded);
   };
 
   auto environments =
@@ -44,7 +49,7 @@ custom_types::Helpers::Coroutine Chroma::EnvironmentMaterialManager::Activate() 
   auto environmentMaterials = UnityEngine::Resources::FindObjectsOfTypeAll<UnityEngine::Material*>();
 
   auto Save = [&](ShaderType key, std::string_view matName) {
-    auto* material = environmentMaterials->FirstOrDefault([&](auto const& e) { return e->get_name() == matName; });
+    auto* material = environmentMaterials.front_or_default([&](auto const& e) { return e->get_name() == matName; });
     if (material != nullptr) {
       EnvironmentMaterials[key] = UnityEngine::Material::New_ctor(material);
       EnvironmentMaterials[key]->hideFlags = UnityEngine::HideFlags::DontUnloadUnusedAsset;
@@ -62,7 +67,9 @@ custom_types::Helpers::Coroutine Chroma::EnvironmentMaterialManager::Activate() 
   Save(ShaderType::InterscopeConcrete, "Concrete2");
   Save(ShaderType::InterscopeCar, "Car");
 
-  EnvironmentMaterialManager::waterLit = UnityEngine::Object::Instantiate(UnityEngine::Resources::FindObjectsOfTypeAll<UnityEngine::Shader*>().front([&](auto const& e) { CJDLogger::Logger.fmtLog<Paper::LogLevel::INF>("shader:!!! [{}].", e->get_name()); return e->get_name() == "Custom/WaterLit"; }).value_or(nullptr));
+  auto* waterShader = UnityEngine::Resources::FindObjectsOfTypeAll<UnityEngine::Shader*>().front_or_default(
+      [](auto* shader) { return shader->get_name() == "Custom/WaterLit"; });
+  if (waterShader) EnvironmentMaterialManager::waterLit = UnityEngine::Object::Instantiate(waterShader);
 
   for (auto const& scene : scenes) {
     UnityEngine::SceneManagement::SceneManager::UnloadSceneAsync(scene);
@@ -80,7 +87,7 @@ std::optional<UnityEngine::Material*> Chroma::EnvironmentMaterialManager::getMat
 
   auto material = it->second;
 
-  if (!material.isAlive()) {
+  if (!static_cast<bool>(material)) {
     ChromaLogger::Logger.error("Material for shader type {} is no longer alive", static_cast<int>(shaderType));
     return std::nullopt;
   }

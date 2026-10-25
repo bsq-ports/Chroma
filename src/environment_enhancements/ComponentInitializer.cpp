@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #include "ChromaLogger.hpp"
 #include "main.hpp"
 #include "environment_enhancements/ComponentInitializer.hpp"
@@ -36,8 +37,10 @@
 
 #include "Zenject/DiContainer.hpp"
 
-#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
-#include "System/Linq/Enumerable.hpp"
+#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/shared/members.hpp"
+#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/shared/utils.hpp"
 #include "hooks/LightWithIdManager.hpp"
 #include "utils/ChromaUtils.hpp"
 
@@ -45,11 +48,10 @@
 
 #include <functional>
 
-#include "beatsaber-hook/shared/utils/typedefs-disposal.hpp"
+#include "beatsaber-hook/shared/types.hpp"
 
 #include "sombrero/shared/linq_functional.hpp"
 
-#include "beatsaber-hook/shared/utils/il2cpp-utils-boxing.hpp"
 
 using namespace GlobalNamespace;
 using namespace Chroma;
@@ -64,42 +66,39 @@ GameObjectInfo const& Chroma::ComponentInitializer::InitializeComponents(UnityEn
   ArrayW<UnityEngine::MonoBehaviour*> otherComponents = original->GetComponents<UnityEngine::MonoBehaviour*>();
 
   for (int i = 0; i < rootComponents.size(); i++) {
-    auto* rootComp = rootComponents.get(i);
-    auto* otherComp = otherComponents.get(i);
+    auto* rootComp = rootComponents.at(i);
+    auto* otherComp = otherComponents.at(i);
 
     _container->Inject(rootComp);
 
-    if (auto transformController = il2cpp_utils::try_cast<Tracks::GameObjectTrackController>(rootComp)) {
+    if (auto transformController = i2c::try_cast<Tracks::GameObjectTrackController*>(rootComp)) {
       UnityEngine::Object::DestroyImmediate(rootComp);
     }
 
-    if (auto lightWithIdMonoBehaviour = il2cpp_utils::try_cast<LightWithIdMonoBehaviour>(rootComp)) {
-      LightIdRegisterer::MarkForTableRegister(lightWithIdMonoBehaviour.value()->i___GlobalNamespace__ILightWithId());
+    if (auto lightWithIdMonoBehaviour = i2c::try_cast<LightWithIdMonoBehaviour*>(rootComp)) {
+      LightIdRegisterer::MarkForTableRegister(lightWithIdMonoBehaviour->i___GlobalNamespace__ILightWithId());
     }
 
-    if (auto lightsWithIds = il2cpp_utils::try_cast<LightWithIds>(rootComp)) {
-      if (lightsWithIds.value()->lightWithIds) {
-        auto enumerator = il2cpp_utils::Unbox<System::Array::InternalEnumerator_1<ILightWithId*>>(
-          reinterpret_cast<Il2CppObject*>(lightsWithIds.value()->lightWithIds->GetEnumerator()));
-        while (enumerator.MoveNext()) {
-          auto* light = enumerator.get_Current();
-          LightIdRegisterer::MarkForTableRegister(light);
+    if (auto lightsWithIds = i2c::try_cast<LightWithIds*>(rootComp)) {
+      if (lightsWithIds->lightWithIds) {
+        // The game's LightWithIds implementations return reference arrays.
+        for (auto* light : ArrayW<LightWithIds::LightWithId*>(i2c::cast<System::Array*>(lightsWithIds->lightWithIds))) {
+          LightIdRegisterer::MarkForTableRegister(light->i___GlobalNamespace__ILightWithId());
         }
-        enumerator.Dispose();
       }
     }
 
-    if (auto trackLaneRing = il2cpp_utils::try_cast<TrackLaneRing>(rootComp)) {
-      auto* originalTrackLaneRing = il2cpp_utils::try_cast<TrackLaneRing>(otherComp).value();
+    if (auto trackLaneRing = i2c::try_cast<TrackLaneRing*>(rootComp)) {
+      auto* originalTrackLaneRing = i2c::cast<TrackLaneRing*>(otherComp);
 
       auto ringIt = EnvironmentEnhancementManager::RingRotationOffsets.find(originalTrackLaneRing);
       if (ringIt != EnvironmentEnhancementManager::RingRotationOffsets.end()) {
-        EnvironmentEnhancementManager::RingRotationOffsets[trackLaneRing.value()] = ringIt->second;
+        EnvironmentEnhancementManager::RingRotationOffsets[trackLaneRing] = ringIt->second;
       }
 
-      trackLaneRing.value()->_transform = root;
-      trackLaneRing.value()->_positionOffset = originalTrackLaneRing->_positionOffset;
-      trackLaneRing.value()->_posZ = originalTrackLaneRing->_posZ;
+      trackLaneRing->_transform = root;
+      trackLaneRing->_positionOffset = originalTrackLaneRing->_positionOffset;
+      trackLaneRing->_posZ = originalTrackLaneRing->_posZ;
 
       TrackLaneRingsManager* managerToAdd = nullptr;
 
@@ -133,11 +132,11 @@ GameObjectInfo const& Chroma::ComponentInitializer::InitializeComponents(UnityEn
 
           if (rings) {
             std::vector<UnityW<GlobalNamespace::TrackLaneRing>> newRingList(rings.begin(), rings.end());
-            newRingList.emplace_back(trackLaneRing.value());
+            newRingList.emplace_back(trackLaneRing);
 
             managerToAdd->_rings = ArrayW<UnityW<GlobalNamespace::TrackLaneRing>>(newRingList);
           } else {
-            managerToAdd->_rings = Array<GlobalNamespace::TrackLaneRing*>::New(trackLaneRing.value());
+            managerToAdd->_rings = ArrayW<UnityW<GlobalNamespace::TrackLaneRing>>({trackLaneRing});
           }
 
           break;
@@ -145,7 +144,7 @@ GameObjectInfo const& Chroma::ComponentInitializer::InitializeComponents(UnityEn
       }
     }
 
-    if (auto trackLaneRingsPositionStepEffectSpawner = il2cpp_utils::try_cast<TrackLaneRingsPositionStepEffectSpawner>(rootComp)) {
+    if (auto trackLaneRingsPositionStepEffectSpawner = i2c::try_cast<TrackLaneRingsPositionStepEffectSpawner*>(rootComp)) {
       for (auto const& manager : TrackLaneRingsManagerHolder::RingManagers) {
         std::optional<TrackLaneRingsManagerComponentData*> componentData;
 
@@ -164,34 +163,34 @@ GameObjectInfo const& Chroma::ComponentInitializer::InitializeComponents(UnityEn
         }
 
         if (componentData) {
-          trackLaneRingsPositionStepEffectSpawner.value()->_trackLaneRingsManager =
+          trackLaneRingsPositionStepEffectSpawner->_trackLaneRingsManager =
               (GlobalNamespace::TrackLaneRingsManager*)componentData.value()->NewTrackLaneRingsManager;
           break;
         }
       }
     }
-    if (auto trackLaneRingsRotationEffectSpawner = il2cpp_utils::try_cast<TrackLaneRingsRotationEffectSpawner>(rootComp)) {
-      trackLaneRingsRotationEffectSpawner.value()->_trackLaneRingsRotationEffect = root->GetComponent<TrackLaneRingsRotationEffect*>();
+    if (auto trackLaneRingsRotationEffectSpawner = i2c::try_cast<TrackLaneRingsRotationEffectSpawner*>(rootComp)) {
+      trackLaneRingsRotationEffectSpawner->_trackLaneRingsRotationEffect = root->GetComponent<TrackLaneRingsRotationEffect*>();
     }
-    if (auto spectrogram = il2cpp_utils::try_cast<Spectrogram>(rootComp)) {
-      spectrogram.value()->_meshRenderers = root->GetComponentsInChildren<UnityW<UnityEngine::MeshRenderer>>(true);
+    if (auto spectrogram = i2c::try_cast<Spectrogram*>(rootComp)) {
+      spectrogram->_meshRenderers = root->GetComponentsInChildren<UnityW<UnityEngine::MeshRenderer>>(true);
     }
-    if (auto lightPairRotationEventEffect = il2cpp_utils::try_cast<LightPairRotationEventEffect>(rootComp)) {
-      auto originalLightPairRotationEventEffect = il2cpp_utils::try_cast<LightPairRotationEventEffect>(otherComp).value();
+    if (auto lightPairRotationEventEffect = i2c::try_cast<LightPairRotationEventEffect*>(rootComp)) {
+      auto originalLightPairRotationEventEffect = i2c::cast<LightPairRotationEventEffect*>(otherComp);
 
       auto transformL = originalLightPairRotationEventEffect->_transformL;
       auto transformR = originalLightPairRotationEventEffect->_transformR;
 
-      lightPairRotationEventEffect.value()->_transformL = root->GetChild(transformL->GetSiblingIndex());
-      lightPairRotationEventEffect.value()->_transformR = root->GetChild(transformR->GetSiblingIndex());
+      lightPairRotationEventEffect->_transformL = root->GetChild(transformL->GetSiblingIndex());
+      lightPairRotationEventEffect->_transformR = root->GetChild(transformR->GetSiblingIndex());
 
       // We have to enable the object to tell unity to run Start
-      lightPairRotationEventEffect.value()->set_enabled(true);
-    } else if (auto particleSystemEventEffect = il2cpp_utils::try_cast<ParticleSystemEventEffect>(rootComp)) {
-      particleSystemEventEffect.value()->_particleSystem = root->GetComponent<UnityEngine::ParticleSystem*>();
-      particleSystemEventEffect.value()->set_enabled(true);
-    } else if (auto mirror = il2cpp_utils::try_cast<Mirror>(rootComp)) {
-      mirror.value()->_renderer = root->GetComponent<UnityEngine::MeshRenderer*>();
+      lightPairRotationEventEffect->set_enabled(true);
+    } else if (auto particleSystemEventEffect = i2c::try_cast<ParticleSystemEventEffect*>(rootComp)) {
+      particleSystemEventEffect->_particleSystem = root->GetComponent<UnityEngine::ParticleSystem*>();
+      particleSystemEventEffect->set_enabled(true);
+    } else if (auto mirror = i2c::try_cast<Mirror*>(rootComp)) {
+      mirror->_renderer = root->GetComponent<UnityEngine::MeshRenderer*>();
     }
   }
 
@@ -277,11 +276,11 @@ static void InitializeTubeBloomPrePassLights(rapidjson::Value const& data, std::
   };
 
   for (auto const& comp : comps) {
-    auto tubeCast = il2cpp_utils::try_cast<TubeBloomPrePassLight>(comp);
+    auto tubeCast = i2c::try_cast<TubeBloomPrePassLight*>(comp);
     if (!tubeCast) {
       continue;
     }
-    auto* tubeBloomPrePassLight = *tubeCast;
+    auto* tubeBloomPrePassLight = tubeCast;
 
     if (colorAlphaMultiplier) {
       SetColorAlphaMultiplier(tubeBloomPrePassLight, *colorAlphaMultiplier);
@@ -305,12 +304,12 @@ static void InitializeFog(rapidjson::Value const& data, std::span<UnityEngine::C
   auto height = ChromaUtils::getIfExists<float>(*bloomJSON, Chroma::NewConstants::HEIGHT_FOG_HEIGHT);
 
   for (auto* comp : comps) {
-    auto fogCast = il2cpp_utils::try_cast<BloomFogEnvironment>(comp);
+    auto fogCast = i2c::try_cast<BloomFogEnvironment*>(comp);
     if (!fogCast) {
       continue;
     }
 
-    auto* fog = *fogCast;
+    auto* fog = fogCast;
 
     auto params = fog->_fogParams;
     if (attenuation) {
@@ -356,27 +355,16 @@ static void InitializeLights(rapidjson::Value const& data, std::span<UnityEngine
       continue;
     }
 
-    if (auto castedLights = il2cpp_utils::try_cast<LightWithIds>(comp)) {
-      if (castedLights.value()->lightWithIds == nullptr) {
+    if (auto castedLights = i2c::try_cast<LightWithIds*>(comp)) {
+      if (castedLights->lightWithIds == nullptr) {
         continue;
       }
 
-      // TODO: Casting and method calling safety
-      auto enumerator = il2cpp_utils::Unbox<System::Array::InternalEnumerator_1<ILightWithId*>>(
-        reinterpret_cast<Il2CppObject*>(castedLights.value()->lightWithIds->GetEnumerator()));
-
-      // MEMORY LEAK YAY
-      // TODO: Fix
-      //        auto dispose = bs_hook::Disposable(enumerator->i_IDisposable());
-
-      while (enumerator.MoveNext()) {
-        auto* e = enumerator.get_Current();
-        lightWithIds.emplace_back(e);
+      for (auto* light : ArrayW<LightWithIds::LightWithId*>(i2c::cast<System::Array*>(castedLights->lightWithIds))) {
+        lightWithIds.emplace_back(light->i___GlobalNamespace__ILightWithId());
       }
-
-      enumerator.Dispose();
-    } else if (auto castedMonoLight = il2cpp_utils::try_cast<LightWithIdMonoBehaviour>(comp)) {
-      lightWithIds.emplace_back(castedMonoLight.value()->i___GlobalNamespace__ILightWithId());
+    } else if (auto castedMonoLight = i2c::try_cast<LightWithIdMonoBehaviour*>(comp)) {
+      lightWithIds.emplace_back(castedMonoLight->i___GlobalNamespace__ILightWithId());
     }
   }
 
@@ -399,15 +387,15 @@ static void InitializeLights(rapidjson::Value const& data, std::span<UnityEngine
 
     int psuedoLightId = colorizer->_lightSwitchEventEffect->_lightsID;
 
-    auto monoBehaviourCast = il2cpp_utils::try_cast<LightWithIdMonoBehaviour>(lightWithId);
+    auto monoBehaviourCast = i2c::try_cast<LightWithIdMonoBehaviour*>(lightWithId);
 
     if (monoBehaviourCast) {
-      monoBehaviourCast.value()->_ID = psuedoLightId;
+      monoBehaviourCast->_ID = psuedoLightId;
     } 
-    auto lightWithIdsCast = il2cpp_utils::try_cast<LightWithIds::LightWithId>(lightWithId);
+    auto lightWithIdsCast = i2c::try_cast<LightWithIds::LightWithId*>(lightWithId);
 
     if (lightWithIdsCast) {
-      lightWithIdsCast.value()->_lightId = psuedoLightId;
+      lightWithIdsCast->_lightId = psuedoLightId;
     }
   };
 
@@ -442,7 +430,7 @@ void ComponentInitializer::InitializeCustomComponents(UnityEngine::GameObject* g
   }
 
   auto comps = go->GetComponentsInChildren<UnityEngine::Component*>(true);
-  SafePtr<Array<UnityEngine::Component*>> arr((Array<UnityEngine::Component*>*)comps);
+  safe_ptr<Array<UnityEngine::Component*>*> arr((Array<UnityEngine::Component*>*)comps);
 
   auto compsFiltered = comps | Where([](auto c) constexpr { return c && c->klass; }) | ToVector();
 

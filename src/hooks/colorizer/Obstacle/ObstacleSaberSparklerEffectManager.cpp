@@ -9,7 +9,7 @@
 #include "GlobalNamespace/Saber.hpp"
 #include "GlobalNamespace/SaberType.hpp"
 #include "GlobalNamespace/SaberTypeExtensions.hpp"
-#include "GlobalNamespace/HapticFeedbackManager.hpp"
+#include "BeatSaber/Haptics/HapticFeedbackManager.hpp"
 #include "System/Action_1.hpp"
 
 #include "UnityEngine/Color.hpp"
@@ -46,7 +46,7 @@ MAKE_HOOK_MATCH(ObstacleSaberSparkleEffectManager_Update, &ObstacleSaberSparkleE
   bool flag;
   for (int i = 0; i < 2; i++) {
     if (ObstacleSaberSparkleEffectManager::IntersectSaberWithObstacles(self->_sabers[i], activeObstacleControllers,
-                                                                       byref(flag), byref(identity))) {
+                                                                       by_ref(flag), by_ref(identity))) {
       self->_effects[i]->SetPositionAndRotation(identity.position, identity.rotation);
       // TRANSPILE IS HERE
       // TODO: Reimplement

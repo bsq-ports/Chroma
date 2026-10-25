@@ -1,6 +1,6 @@
 #include "Chroma.hpp"
 #include "ChromaLogger.hpp"
-#include "beatsaber-hook/shared/utils/typedefs-array.hpp"
+#include "beatsaber-hook/shared/arrayw.hpp"
 
 #include "lighting/LightIDTableManager.hpp"
 #include "colorizer/LightColorizer.hpp"
@@ -29,11 +29,11 @@ LightColorizer::LightColorizer(ChromaLightSwitchEventEffect* lightSwitchEventEff
       _originalColors() {
 
   auto Initialize = [this](UnityW<ColorSO> colorSO, int index) {
-    if (auto mColor = il2cpp_utils::try_cast<MultipliedColorSO>(colorSO.ptr())) {
-      auto lightSO = mColor.value()->_baseColor;
+    if (auto mColor = i2c::try_cast<MultipliedColorSO*>(colorSO.ptr())) {
+      auto lightSO = mColor->_baseColor;
       _originalColors[index] = lightSO;
-    } else if (auto sColor = il2cpp_utils::try_cast<SimpleColorSO>(colorSO.ptr())) {
-      _originalColors[index] = sColor.value();
+    } else if (auto sColor = i2c::try_cast<SimpleColorSO*>(colorSO.ptr())) {
+      _originalColors[index] = sColor;
     }
   };
 
@@ -43,15 +43,19 @@ LightColorizer::LightColorizer(ChromaLightSwitchEventEffect* lightSwitchEventEff
   Initialize(lightSwitchEventEffect->_lightColor1Boost, 3);
 
   // AAAAAA PROPAGATION STUFFF
-  auto* lights = lightManager->_lights.get(lightSwitchEventEffect->_lightsID);
+  auto* lights = lightManager->_oldMapping.at(lightSwitchEventEffect->_lightsID);
 
   // possible uninitialized
   if (lights == nullptr) {
-    lights = System::Collections::Generic::List_1<::GlobalNamespace::ILightWithId*>::New_ctor(10);
-    lightManager->_lights[lightSwitchEventEffect->_lightsID] = lights;
+    lights = LightWithIdManager::LightMapData::New_ctor();
+    lightManager->_oldMapping[lightSwitchEventEffect->_lightsID] = lights;
   }
 
-  LightsSafePtr.emplace(reinterpret_cast<List<GlobalNamespace::ILightWithId*>*>(lights));
+  // The game initializes this separately from the LightMapData constructor.
+  if (!lights->lightInstances) {
+    lights->lightInstances = ArrayW<ILightWithId*>::New();
+  }
+  LightsSafePtr = lights;
 }
 
 LightColorizer& LightColorizer::New(ChromaLightSwitchEventEffect* lightSwitchEventEffect,
@@ -195,23 +199,23 @@ std::unordered_map<int, std::vector<GlobalNamespace::ILightWithId*>> const& Ligh
       continue;
     }
 
-    auto monoBehaviour = il2cpp_utils::try_cast<MonoBehaviour>(light);
+    auto monoBehaviour = i2c::try_cast<MonoBehaviour*>(light);
 
     if (!monoBehaviour) {
       continue;
     }
 
-    int z = static_cast<int>(std::round(static_cast<double>((*monoBehaviour)->get_transform()->get_position().z)));
+    int z = static_cast<int>(std::round(static_cast<double>(monoBehaviour->get_transform()->get_position().z)));
 
-    auto* ring = (*monoBehaviour)->GetComponentInParent<TrackLaneRing*>();
+    auto* ring = monoBehaviour->GetComponentInParent<TrackLaneRing*>();
 
     if (ring != nullptr) {
-      TrackLaneRingsManager* mngr = managers->FirstOrDefault([&](TrackLaneRingsManager* it) -> bool {
+      TrackLaneRingsManager* mngr = managers.front_or_default([&](TrackLaneRingsManager* it) -> bool {
         return (it != nullptr) && std::find(it->_rings.begin(), it->_rings.end(), UnityW(ring)) != it->_rings.end();
       });
 
       if (mngr != nullptr) {
-        z = 1000 + mngr->_rings->IndexOf(ring);
+        z = 1000 + mngr->_rings.index_of(UnityW(ring));
       }
     }
 

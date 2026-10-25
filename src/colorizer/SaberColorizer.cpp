@@ -1,3 +1,4 @@
+#include <functional>
 #include "Chroma.hpp"
 
 #include "UnityEngine/GameObject.hpp"
@@ -77,11 +78,6 @@ void SaberColorizer::Refresh() {
   }
   _lastColor = color;
 
-  static auto SetColor = FPtrWrapper<static_cast<void (UnityEngine::MaterialPropertyBlock::*)(StringW, UnityEngine::Color)>(
-      &UnityEngine::MaterialPropertyBlock::SetColor)>::get();
-  static auto SetPropertyBlock = FPtrWrapper<static_cast<void (UnityEngine::Renderer::*)(UnityEngine::MaterialPropertyBlock*)>(
-      &UnityEngine::Renderer::SetPropertyBlock)>::get();
-  static auto Refresh = FPtrWrapper<&Parametric3SliceSpriteController::Refresh>::get();
 
   if (!IsColorable(_saberModelController)) {
     auto _setSaberGlowColors = _saberModelController->_setSaberGlowColors;
@@ -107,14 +103,14 @@ void SaberColorizer::Refresh() {
         if (propertyTintColorPairs) {
           for (auto& propertyTintColorPair : propertyTintColorPairs) {
             if (propertyTintColorPair != nullptr) {
-              SetColor(materialPropertyBlock, propertyTintColorPair->property,
+              materialPropertyBlock->SetColor(propertyTintColorPair->property,
                        color * Sombrero::FastColor(propertyTintColorPair->tintColor));
             }
           }
         }
 
         if (setSaberGlowColor->_meshRenderer != nullptr) {
-          SetPropertyBlock(setSaberGlowColor->_meshRenderer, materialPropertyBlock);
+          setSaberGlowColor->_meshRenderer->SetPropertyBlock(materialPropertyBlock);
         }
       }
     }
@@ -127,7 +123,7 @@ void SaberColorizer::Refresh() {
 
         auto parametric3SliceSprite = setSaberFakeGlowColor->_parametric3SliceSprite;
         parametric3SliceSprite->color = color * setSaberFakeGlowColor->_tintColor;
-        Refresh(parametric3SliceSprite);
+        parametric3SliceSprite->Refresh();
       }
     }
 

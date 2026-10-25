@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
 #include "UnityEngine/MonoBehaviour.hpp"
@@ -46,7 +47,7 @@ protected:
 
 public:
   inline static bool NoteColorable = false;
-  inline static UnorderedEventCallback<GlobalNamespace::NoteControllerBase*, Sombrero::FastColor const&,
+  inline static unordered_event_callback<GlobalNamespace::NoteControllerBase*, Sombrero::FastColor const&,
                                        GlobalNamespace::ColorType>
       NoteColorChanged;
 

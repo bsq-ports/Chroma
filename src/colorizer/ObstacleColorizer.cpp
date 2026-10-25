@@ -1,3 +1,4 @@
+#include <functional>
 #include "Chroma.hpp"
 
 #include "UnityEngine/Shader.hpp"
@@ -9,7 +10,10 @@
 #include <unordered_map>
 #include "colorizer/ObstacleColorizer.hpp"
 #include "utils/ChromaUtils.hpp"
-#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
+#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/shared/members.hpp"
+#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/shared/utils.hpp"
 
 using namespace GlobalNamespace;
 using namespace UnityEngine;
@@ -24,10 +28,9 @@ ObstacleColorizer::ObstacleColorizer(GlobalNamespace::ObstacleControllerBase* ob
   _obstacleCoreLerpToWhiteFactor = stretchableObstacle->_obstacleCoreLerpToWhiteFactor;
   _materialPropertyBlockControllers = stretchableObstacle->_materialPropertyBlockControllers;
 
-  auto trueObstacleControllerCast = il2cpp_utils::try_cast<ObstacleController>(obstacleController);
+  auto trueObstacleControllerCast = i2c::try_cast<ObstacleController*>(obstacleController);
   if (trueObstacleControllerCast) {
-    static auto get_obstaclesColor = FPtrWrapper<&ColorManager::get_obstaclesColor>::get();
-    OriginalColor = get_obstaclesColor((*trueObstacleControllerCast)->_colorManager);
+    OriginalColor = trueObstacleControllerCast->_colorManager->get_obstaclesColor();
   } else {
     static auto white = Sombrero::FastColor::white();
     // Fallback
@@ -77,9 +80,9 @@ void ObstacleColorizer::Refresh() {
   }
 
   // for Noodle to apply the color in Init
-  auto obstacleController = il2cpp_utils::try_cast<ObstacleController>(this->obstacleController);
+  auto obstacleController = i2c::try_cast<ObstacleController*>(this->obstacleController);
   if (obstacleController) {
-    obstacleController.value()->_color = color;
+    obstacleController->_color = color;
   }
 
   _obstacleFrame->color = color;
@@ -87,16 +90,12 @@ void ObstacleColorizer::Refresh() {
 
   if (_obstacleFakeGlow) {
     _obstacleFakeGlow->color = color;
-    static auto Refresh = FPtrWrapper<&GlobalNamespace::ParametricBoxFakeGlowController::Refresh>::get();
-    Refresh(_obstacleFakeGlow);
+    _obstacleFakeGlow->Refresh();
   }
 
   Sombrero::FastColor value = color * _addColorMultiplier;
   value.a = 0.0F;
 
-  static auto ApplyChanges = FPtrWrapper<&GlobalNamespace::MaterialPropertyBlockController::ApplyChanges>::get();
-  static auto SetColor = FPtrWrapper<static_cast<void (UnityEngine::MaterialPropertyBlock::*)(int, UnityEngine::Color)>(
-      &UnityEngine::MaterialPropertyBlock::SetColor)>::get();
 
   for (auto materialPropertyBlockController : _materialPropertyBlockControllers) {
     if (!materialPropertyBlockController || !materialPropertyBlockController->materialPropertyBlock) {
@@ -105,9 +104,9 @@ void ObstacleColorizer::Refresh() {
 
     Sombrero::FastColor white = Sombrero::FastColor::white();
 
-    SetColor(materialPropertyBlockController->materialPropertyBlock, _addColorID(), value);
-    SetColor(materialPropertyBlockController->materialPropertyBlock, _tintColorID(),
+    materialPropertyBlockController->materialPropertyBlock->SetColor(_addColorID(), value);
+    materialPropertyBlockController->materialPropertyBlock->SetColor(_tintColorID(),
              Sombrero::FastColor::Lerp(color, white, _obstacleCoreLerpToWhiteFactor));
-    ApplyChanges(materialPropertyBlockController);
+    materialPropertyBlockController->ApplyChanges();
   }
 }

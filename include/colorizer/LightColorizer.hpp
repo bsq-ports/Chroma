@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/safeptr.hpp"
 #pragma once
 
 #include "main.hpp"
@@ -9,6 +10,7 @@
 #include "custom-types/shared/macros.hpp"
 
 #include "GlobalNamespace/SimpleColorSO.hpp"
+#include "GlobalNamespace/LightWithIdManager.hpp"
 #include "UnityEngine/MonoBehaviour.hpp"
 
 #include <vector>
@@ -23,7 +25,7 @@ private:
 
   int lightId;
   std::unordered_map<int, std::optional<Sombrero::FastColor>> _colors;
-  std::array<SafePtrUnity<GlobalNamespace::SimpleColorSO>, 4> _originalColors;
+  std::array<safe_ptr<GlobalNamespace::SimpleColorSO*>, 4> _originalColors;
 
   LightColorizer(ChromaLightSwitchEventEffect* lightSwitchEventEffect, GlobalNamespace::LightWithIdManager* lightManager);
 
@@ -39,7 +41,7 @@ public:
   LightColorizer(LightColorizer const&) = default;
 
   ChromaLightSwitchEventEffect* _lightSwitchEventEffect;
-  SafePtr<List<GlobalNamespace::ILightWithId*>> LightsSafePtr;
+  safe_ptr<GlobalNamespace::LightWithIdManager::LightMapData*> LightsSafePtr;
 
   using LightColorOptionalPalette = std::array<std::optional<Sombrero::FastColor>, 4>;
   using LightColorPalette = std::array<Sombrero::FastColor, 4>;
@@ -53,8 +55,8 @@ public:
   inline static std::unordered_map<int, LightColorizer> Colorizers;
   inline static std::unordered_map<int, LightColorizer*> ColorizersByLightID;
 
-  [[nodiscard]] ListW<GlobalNamespace::ILightWithId*> getLights() const {
-    return {LightsSafePtr.ptr()};
+  [[nodiscard]] ArrayW<GlobalNamespace::ILightWithId*> getLights() const {
+    return LightsSafePtr->lightInstances;
   }
 
   static LightColorizer& New(ChromaLightSwitchEventEffect* lightSwitchEventEffect, GlobalNamespace::LightWithIdManager* lightManager);

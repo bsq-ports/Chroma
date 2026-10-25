@@ -1,3 +1,4 @@
+#include <functional>
 #include "Chroma.hpp"
 
 #include "UnityEngine/MaterialPropertyBlock.hpp"
@@ -110,9 +111,6 @@ void NoteColorizer::Refresh() {
     return;
   }
 
-  static auto ApplyChanges = FPtrWrapper<&GlobalNamespace::MaterialPropertyBlockController::ApplyChanges>::get();
-  static auto SetColor = FPtrWrapper<static_cast<void (UnityEngine::MaterialPropertyBlock::*)(int, UnityEngine::Color)>(
-      &UnityEngine::MaterialPropertyBlock::SetColor)>::get();
 
   _colorNoteVisuals->_noteColor = color;
   for (auto materialPropertyBlockController : _materialPropertyBlockControllers) {
@@ -127,7 +125,7 @@ void NoteColorizer::Refresh() {
     auto* propertyBlock = materialPropertyBlockController->materialPropertyBlock;
     auto originalColor = propertyBlock->GetColor(_colorID());
 
-    SetColor(propertyBlock, _colorID(), color.Alpha(originalColor.a));
-    ApplyChanges(materialPropertyBlockController);
+    propertyBlock->SetColor(_colorID(), color.Alpha(originalColor.a));
+    materialPropertyBlockController->ApplyChanges();
   }
 }

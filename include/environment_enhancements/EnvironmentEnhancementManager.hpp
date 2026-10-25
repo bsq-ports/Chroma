@@ -35,7 +35,7 @@ class EnvironmentEnhancementManager {
 private:
   inline static std::vector<GameObjectInfo> _globalGameObjectInfos;
 
-  static std::vector<ByRef<GameObjectInfo const>> LookupId(std::string_view id, LookupMethod lookupMethod);
+  static std::vector<by_ref<GameObjectInfo const>> LookupId(std::string_view id, LookupMethod lookupMethod);
 
   static void GetAllGameObjects();
 

@@ -1,3 +1,4 @@
+#include "beatsaber-hook/shared/callback.hpp"
 #pragma once
 
 #include "UnityEngine/Color.hpp"
@@ -142,7 +143,7 @@ public:
   /// This retrieves the callback used for Saber Color changed.
   ///
   /// \return
-  using NoteCallback = UnorderedEventCallback<GlobalNamespace::NoteControllerBase*, Sombrero::FastColor const&,
+  using NoteCallback = unordered_event_callback<GlobalNamespace::NoteControllerBase*, Sombrero::FastColor const&,
                                               GlobalNamespace::ColorType>;
   static std::optional<std::reference_wrapper<NoteCallback>> getNoteChangedColorCallbackSafe() {
     static auto function = CondDeps::Find<NoteCallback*>(CHROMA_ID, "getNoteChangedColorCallbackSafe");

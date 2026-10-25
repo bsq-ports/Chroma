@@ -1,3 +1,4 @@
+#include <functional>
 #include "Chroma.hpp"
 #include "ChromaController.hpp"
 #include "ChromaLogger.hpp"
@@ -80,8 +81,6 @@ MAKE_HOOK_MATCH(LightPairRotationEventEffect_UpdateRotationData, &LightPairRotat
     }
   }
 
-  static auto QuaternionEulerMPtr =
-      FPtrWrapper<static_cast<UnityEngine::Quaternion (*)(UnityEngine::Vector3)>(&UnityEngine::Quaternion::Euler)>::get();
 
   // ChromaLogger::Logger.debug("The time is: {}", beatmapEventData->_time);
   if (beatmapEventData->value == 0) {
@@ -90,7 +89,7 @@ MAKE_HOOK_MATCH(LightPairRotationEventEffect_UpdateRotationData, &LightPairRotat
       customRotationData->rotationAngle = customRotationData->startRotationAngle;
       customRotationData->transform->set_localRotation(Sombrero::QuaternionMultiply(
           customRotationData->startRotation,
-          QuaternionEulerMPtr(Sombrero::vector3multiply(self->_rotationVector, customRotationData->startRotationAngle))));
+          Sombrero::FastQuaternion::Euler(Sombrero::vector3multiply(self->_rotationVector, customRotationData->startRotationAngle))));
     }
   } else if (beatmapEventData->value > 0) {
     customRotationData->enabled = true;
@@ -100,7 +99,7 @@ MAKE_HOOK_MATCH(LightPairRotationEventEffect_UpdateRotationData, &LightPairRotat
       float rotationAngle = startRotationOffset + customRotationData->startRotationAngle;
       customRotationData->rotationAngle = rotationAngle;
       customRotationData->transform->set_localRotation(Sombrero::QuaternionMultiply(
-          customRotationData->startRotation, QuaternionEulerMPtr(Sombrero::vector3multiply(self->_rotationVector, rotationAngle))));
+          customRotationData->startRotation, Sombrero::FastQuaternion::Euler(Sombrero::vector3multiply(self->_rotationVector, rotationAngle))));
     }
   }
 }

@@ -28,7 +28,7 @@ using namespace Chroma;
 using namespace ChromaUtils;
 
 MAKE_HOOK_MATCH(NoteController_Init, &NoteController::Init, void, NoteController* self, ::GlobalNamespace::NoteData* noteData,
-                ::ByRef<::GlobalNamespace::NoteSpawnData> noteSpawnData, float_t endRotation, float_t uniformScale,
+                ::by_ref<const ::GlobalNamespace::NoteSpawnData> noteSpawnData, float_t endRotation, float_t uniformScale,
                 bool rotateTowardsPlayer, bool useRandomRotation) {
   NoteController_Init(self, noteData, noteSpawnData, endRotation, uniformScale, rotateTowardsPlayer, useRandomRotation);
 
@@ -73,7 +73,7 @@ MAKE_HOOK_MATCH(NoteController_Update, &NoteController::ManualUpdate, void, Note
           AnimationHelper::GetColorOffset(pathPointDefinition, tracks, normalTime, updated, TimeUnit());
 
       if (colorOffset) {
-        static auto* BombNoteControllerKlass = classof(BombNoteController*);
+        static auto* BombNoteControllerKlass = i2c::class_of<BombNoteController*>();
         if (ASSIGNMENT_CHECK(BombNoteControllerKlass, self->klass)) {
           BombColorizer::ColorizeBomb((BombNoteController*)self, colorOffset);
         } else {

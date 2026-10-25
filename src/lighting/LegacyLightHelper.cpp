@@ -21,8 +21,8 @@ void LegacyLightHelper::Activate(std::span<GlobalNamespace::BasicBeatmapEventDat
       continue;
     }
 
-    if (!ASSIGNMENT_CHECK(classof(BeatmapEventData*), d->klass)) {
-      ChromaLogger::Logger.debug("Beatmap data: {} not what expected", il2cpp_utils::ClassStandardName(d->klass).c_str());
+    if (!ASSIGNMENT_CHECK(i2c::class_of<BeatmapEventData*>(), d->klass)) {
+      ChromaLogger::Logger.debug("Beatmap data: {} not what expected", i2c::class_standard_name(d->klass).c_str());
       continue;
     }
 

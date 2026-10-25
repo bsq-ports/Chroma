@@ -38,9 +38,9 @@ using namespace Tracks;
 using ChromaRegex = boost::regex;
 
 // We can return a reference here since _globalGameObjectInfos is keeping the reference alive
-std::vector<ByRef<GameObjectInfo const>> Chroma::EnvironmentEnhancementManager::LookupId(std::string_view const id,
+std::vector<by_ref<GameObjectInfo const>> Chroma::EnvironmentEnhancementManager::LookupId(std::string_view const id,
                                                                                          Chroma::LookupMethod lookupMethod) {
-  std::vector<ByRef<GameObjectInfo const>> ret;
+  std::vector<by_ref<GameObjectInfo const>> ret;
   ret.reserve(_globalGameObjectInfos.size());
 
   auto doLookup = [&ret, &id](auto&& lookupMethodStr, auto&& predicate) constexpr {
@@ -138,7 +138,7 @@ void EnvironmentEnhancementManager::GetAllGameObjects() {
 
   // I'll probably revist this formula for getting objects by only grabbing the root objects and adding all the children
   for (int i = 0; i < gameObjectsAll.size(); i++) {
-    auto* gameObject = gameObjectsAll.get(i);
+    auto* gameObject = gameObjectsAll.at(i);
     if (gameObject == nullptr) {
       continue;
     }
@@ -244,7 +244,7 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
   }
 
   MaterialsManager materialsManager(dynData, trackBeatmapAD, v2);
-  GeometryFactory geometryFactory(materialsManager, v2);
+  GeometryFactory geometryFactory(materialsManager, v2, diContainer);
 
   GetAllGameObjects();
   auto rings = UnityEngine::Resources::FindObjectsOfTypeAll<GlobalNamespace::TrackLaneRingsManager*>();
@@ -263,7 +263,7 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
 
     auto idMember = gameObjectDataVal.FindMember(v2 ? NewConstants::V2_GAMEOBJECT_ID.data() : NewConstants::GAMEOBJECT_ID.data());
     auto geometryMember = gameObjectDataVal.FindMember(v2 ? NewConstants::V2_GEOMETRY.data() : NewConstants::GEOMETRY.data());
-    std::vector<ByRef<GameObjectInfo const>> foundObjects;
+    std::vector<by_ref<GameObjectInfo const>> foundObjects;
 
     if (idMember == gameObjectDataVal.MemberEnd() && geometryMember == gameObjectDataVal.MemberEnd()) {
       CJDLogger::Logger.fmtLog<Paper::LogLevel::ERR>("Missing geometry or lookup, skipping");
@@ -312,7 +312,7 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
     }
 
     if (geometryMember != gameObjectDataVal.MemberEnd()) {
-      auto goInfo = ByRef<GameObjectInfo const>(_globalGameObjectInfos.emplace_back(geometryFactory.Create(geometryMember->value)));
+      auto goInfo = by_ref<GameObjectInfo const>(_globalGameObjectInfos.emplace_back(geometryFactory.Create(geometryMember->value)));
       // Record JSON parse time
       profiler.mark("Parsing JSON for geometry ");
 
@@ -327,7 +327,7 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
 
     if (getChromaConfig().PrintEnvironmentEnhancementDebug.GetValue()) {
       for (auto const& o : foundObjects) {
-        ChromaLogger::Logger.info("{}", o.heldRef.FullID.c_str());
+        ChromaLogger::Logger.info("{}", o->FullID.c_str());
       }
 
       ChromaLogger::Logger.info("=====================================");
@@ -342,12 +342,12 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
     // Create track if objects are found
     auto tracks = NEJSON::ReadOptionalTracks(gameObjectDataVal, v2 ? Chroma::NewConstants::V2_TRACK.data() : Chroma::NewConstants::TRACK.data(), trackBeatmapAD).value_or(TracksAD::TracksVector{});
 
-    std::vector<ByRef<GameObjectInfo const>> gameObjectInfos;
+    std::vector<by_ref<GameObjectInfo const>> gameObjectInfos;
     if (dupeAmount) {
       gameObjectInfos.reserve(foundObjects.size() * dupeAmount.value());
 
       for (auto const& gameObjectInfoRef : foundObjects) {
-        auto const& gameObjectInfo = gameObjectInfoRef.heldRef;
+        auto const& gameObjectInfo = *gameObjectInfoRef;
         if (getChromaConfig().PrintEnvironmentEnhancementDebug.GetValue()) {
           profiler.mark("Duplicating [" + gameObjectInfo.FullID + "]:", false);
         }
@@ -387,7 +387,7 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
     }
 
     for (auto const& gameObjectInfoRef : gameObjectInfos) {
-      auto const& gameObjectInfo = gameObjectInfoRef.heldRef;
+      auto const& gameObjectInfo = *gameObjectInfoRef;
 
       auto* gameObject = gameObjectInfo.GameObject;
 

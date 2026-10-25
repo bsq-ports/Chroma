@@ -2,7 +2,7 @@
 #include "ChromaConfig.hpp"
 #include "ChromaController.hpp"
 
-#include "beatsaber-hook/shared/utils/logging.hpp"
+#include "beatsaber-hook/shared/utils.hpp"
 #include "ChromaLogger.hpp"
 
 #include "GlobalNamespace/BeatmapCallbacksController.hpp"
@@ -15,7 +15,7 @@
 
 #include "custom-types/shared/coroutine.hpp"
 
-#include "beatsaber-hook/shared/utils/hooking.hpp"
+#include "beatsaber-hook/shared/hooking.hpp"
 
 #include "custom-json-data/shared/CustomBeatmapData.h"
 
@@ -50,13 +50,13 @@ std::unordered_set<std::string> ChromaController::ModsForcingDoHooks = std::unor
 
 custom_types::Helpers::Coroutine
 ChromaController::DelayedStartEnumerator(GlobalNamespace::BeatmapObjectSpawnController* beatmapObjectSpawnController) {
-  co_yield reinterpret_cast<enumeratorT>(CRASH_UNLESS(il2cpp_utils::New<UnityEngine::WaitForEndOfFrame*>()));
+  co_yield reinterpret_cast<enumeratorT>(UnityEngine::WaitForEndOfFrame::New_ctor());
 
   PAPER_IL2CPP_CATCH_HANDLER(
       try {
         Chroma::ChromaController::BeatmapObjectSpawnController = beatmapObjectSpawnController;
         auto* coreSetup =
-            il2cpp_utils::cast<BeatmapCallbacksController>(beatmapObjectSpawnController->_beatmapCallbacksController);
+            i2c::cast<BeatmapCallbacksController*>(beatmapObjectSpawnController->_beatmapCallbacksController);
         Chroma::ChromaController::CallbacksController = coreSetup;
 
         IReadonlyBeatmapData* beatmapData = coreSetup->_beatmapData;
@@ -67,7 +67,7 @@ ChromaController::DelayedStartEnumerator(GlobalNamespace::BeatmapObjectSpawnCont
           //            CRASH_UNLESS(beatmapData);
         }
 
-        if (auto customBeatmap = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapData>(beatmapData)) {
+        if (auto customBeatmap = i2c::try_cast<CustomJSONData::CustomBeatmapData*>(beatmapData)) {
           if (DoChromaHooks() && getChromaConfig().environmentEnhancementsEnabled.GetValue()) {
             // seriously what the fuck beat games
             // GradientBackground permanently yeeted because it looks awful and can ruin multi-colored chroma maps
@@ -76,13 +76,13 @@ ChromaController::DelayedStartEnumerator(GlobalNamespace::BeatmapObjectSpawnCont
               gradientBackground->SetActive(false);
             }
 
-            EnvironmentEnhancementManager::Init(*customBeatmap,
+            EnvironmentEnhancementManager::Init(customBeatmap,
                                                 ChromaController::GameplayCoreInstaller.value()->Container);
           }
 
           if (GetChromaLegacy()) {
             try {
-              auto list = customBeatmap.value()->GetBeatmapItemsCpp<BasicBeatmapEventData*>(
+              auto list = customBeatmap->GetBeatmapItemsCpp<BasicBeatmapEventData*>(
                   BeatmapDataItem::BeatmapDataItemType::BeatmapEvent);
 
               // please let me kill legacy
@@ -94,7 +94,7 @@ ChromaController::DelayedStartEnumerator(GlobalNamespace::BeatmapObjectSpawnCont
         } else {
           ChromaLogger::Logger.debug(
               "Beatmap class {}",
-              il2cpp_utils::ClassStandardName(reinterpret_cast<Il2CppObject*>(beatmapData)->klass).c_str());
+              i2c::class_standard_name(reinterpret_cast<Il2CppObject*>(beatmapData)->klass).c_str());
         }
       } catch (std::exception& e) {
         ChromaLogger::Logger.debug("Chroma controller failed: {}!", e.what());

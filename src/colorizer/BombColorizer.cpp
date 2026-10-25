@@ -17,7 +17,10 @@
 #include "colorizer/BombColorizer.hpp"
 #include "utils/ChromaUtils.hpp"
 
-#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
+#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/shared/members.hpp"
+#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/shared/utils.hpp"
 
 using namespace GlobalNamespace;
 using namespace UnityEngine;

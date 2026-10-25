@@ -15,7 +15,7 @@ using namespace GlobalNamespace;
 #pragma clang diagnostic push
 #pragma ide diagnostic ignored "EndlessLoop"
 custom_types::Helpers::Coroutine updateCoroutines(BeatmapCallbacksController* self) {
-  IL2CPP_CATCH_HANDLER(while (true) {
+  PAPER_IL2CPP_CATCH_HANDLER(while (true) {
     Chroma::Component::UpdateCoroutines(self);
     co_yield nullptr;
   })
@@ -29,7 +29,7 @@ MAKE_HOOK_MATCH(BeatmapObjectCallbackController_Start, &BeatmapCallbacksControll
   BeatmapObjectCallbackController_Start(self, songTime);
   if (controller != self) {
     controller = self;
-    UnityEngine::Resources::FindObjectsOfTypeAll<BeatmapCallbacksUpdater*>().get(0)->StartCoroutine(
+    UnityEngine::Resources::FindObjectsOfTypeAll<BeatmapCallbacksUpdater*>().at(0)->StartCoroutine(
         custom_types::Helpers::CoroutineHelper::New(updateCoroutines(self)));
   }
 }

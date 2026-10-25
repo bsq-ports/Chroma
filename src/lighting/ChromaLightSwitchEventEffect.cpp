@@ -79,8 +79,8 @@ void Chroma::ChromaLightSwitchEventEffect::CopyValues(GlobalNamespace::LightSwit
   this->_colorManager = lightSwitchEventEffect->_colorManager;
 
   auto Initialize = [](UnityW<ColorSO> so, Sombrero::FastColor& color) {
-    if (auto multi = il2cpp_utils::try_cast<MultipliedColorSO>(so.ptr())) {
-      color = multi.value()->_multiplierColor;
+    if (auto multi = i2c::try_cast<MultipliedColorSO*>(so.ptr())) {
+      color = multi->_multiplierColor;
     } else {
       color = Sombrero::FastColor::white();
     }
@@ -112,7 +112,7 @@ void Chroma::ChromaLightSwitchEventEffect::HandleEvent(GlobalNamespace::BasicBea
 
   // fun fun chroma stuff
 
-  auto beatmapEventDataOpt = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(beatmapEventData);
+  auto beatmapEventDataOpt = i2c::try_cast<CustomJSONData::CustomBeatmapEventData*>(beatmapEventData);
 
   // Aero thinks legacy was a mistake. I think a Quest port was a bigger mistake.
   std::optional<Sombrero::FastColor> color;
@@ -122,7 +122,7 @@ void Chroma::ChromaLightSwitchEventEffect::HandleEvent(GlobalNamespace::BasicBea
   } else {
     debugSpamLog("Color is legacy? {}", color ? "true" : "false");
 
-    auto const& chromaData = getLightAD(beatmapEventDataOpt.value()->customData);
+    auto const& chromaData = getLightAD(beatmapEventDataOpt->customData);
 
 
     auto const& lightMember = chromaData.LightID;
@@ -180,9 +180,7 @@ void ChromaLightSwitchEventEffect::Awake() {
 
 void Chroma::ChromaLightSwitchEventEffect::OnDestroy() {
   livingLightSwitch.erase(this);
-  static auto const* LightSwitchEventEffect_OnDestroy =
-      il2cpp_utils::il2cpp_type_check::MetadataGetter<&LightSwitchEventEffect::OnDestroy>::methodInfo();
-  il2cpp_utils::RunMethodRethrow<void, false>(this, LightSwitchEventEffect_OnDestroy);
+  LightSwitchEventEffect::OnDestroy();
 
   CRASH_UNLESS(&LightColorizer::Colorizers.at(_event.value__) == lightColorizer);
   LightColorizer::Colorizers.erase(_event.value__);
@@ -227,7 +225,7 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
     float previousFloatValue = previousEvent->floatValue;
 
     auto CheckNextEventForFadeBetter = [&, this, hard, easing, lerpType]() {
-      auto previousEventOpt = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(previousEvent);
+      auto previousEventOpt = i2c::try_cast<CustomJSONData::CustomBeatmapEventData*>(previousEvent);
 
       auto const* eventData = getLightAD(previousEvent);
 
@@ -242,13 +240,13 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
         // optimization, grab early
         nextEventData = tempNextEventData;
 
-        nextSameTypeEvent = il2cpp_utils::try_cast<BasicBeatmapEventData>(tempNextSameTypeEvent).value_or(nullptr);
+        nextSameTypeEvent = i2c::try_cast<BasicBeatmapEventData*>(tempNextSameTypeEvent);
 
       } else if (nextSameTypesDict->contains(-1)) {
         auto [tempNextSameTypeEvent, tempNextEventData] = nextSameTypesDict->at(-1);
         // optimization, grab early
         nextEventData = tempNextEventData;
-        nextSameTypeEvent = il2cpp_utils::try_cast<BasicBeatmapEventData>(tempNextSameTypeEvent).value_or(nullptr);
+        nextSameTypeEvent = i2c::try_cast<BasicBeatmapEventData*>(tempNextSameTypeEvent);
       }
 
       if ((nextSameTypeEvent == nullptr) ||
@@ -261,7 +259,7 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
       EnvironmentColorType nextColorType = GetLightColorTypeFromEventDataValue(nextSameTypeEvent->value);
       Sombrero::FastColor nextColor;
 
-      previousEventOpt = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(nextSameTypeEvent);
+      previousEventOpt = i2c::try_cast<CustomJSONData::CustomBeatmapEventData*>(nextSameTypeEvent);
 
 
       if (nextEventData == nullptr) {
@@ -306,7 +304,7 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
       tween->SetStartTimeAndEndTime(previousEvent->_time_k__BackingField, nextSameTypeEvent->_time_k__BackingField);
       tween->easing = easing.value_or(Functions::EaseLinear);
       tween->lerpType = lerpType.value_or(LerpType::RGB);
-      _tweeningManager->ResumeTween(tween, this, false);
+      _tweeningManager->ResumeTween(tween, this);
     };
 
     switch (previousValue) {
@@ -361,7 +359,7 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
         tween->_duration = 0.6F;
         tween->easing = easing.value_or(Functions::EaseOutCubic);
         tween->lerpType = lerpType.value_or(LerpType::RGB);
-        _tweeningManager->RestartTween(tween, this, false);
+        _tweeningManager->RestartTween(tween, this);
       }
 
       break;
@@ -384,7 +382,7 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
         tween->_duration = 1.5F;
         tween->easing = easing.value_or(Functions::EaseOutExpo);
         tween->lerpType = lerpType.value_or(LerpType::RGB);
-        _tweeningManager->RestartTween(tween, this, false);
+        _tweeningManager->RestartTween(tween, this);
       }
 
       break;

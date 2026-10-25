@@ -12,7 +12,7 @@ class ChromaConfig;
 #include "utils/XoshiroCpp.hpp"
 
 #include "custom-types/shared/coroutine.hpp"
-#include "beatsaber-hook/shared/config/rapidjson-utils.hpp"
+#include "beatsaber-hook/shared/rapidjson.hpp"
 
 // Forward declarations for Unity/Game types
 namespace GlobalNamespace {

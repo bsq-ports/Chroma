@@ -20,30 +20,29 @@ using namespace Chroma;
 
 MAKE_HOOK_MATCH(BeatmapDataTransformHelper_CreateTransformedBeatmapData,
                 &BeatmapDataTransformHelper::CreateTransformedBeatmapData, GlobalNamespace::IReadonlyBeatmapData*,
-                ::GlobalNamespace::IReadonlyBeatmapData* beatmapData, ::GlobalNamespace::BeatmapLevel* beatmapLevel,
-                ::GlobalNamespace::GameplayModifiers* gameplayModifiers, bool leftHanded,
-                ::GlobalNamespace::EnvironmentEffectsFilterPreset environmentEffectsFilterPreset,
-                ::GlobalNamespace::EnvironmentIntensityReductionOptions* environmentIntensityReductionOptions,
-                ::ByRef<::BeatSaber::Settings::Settings> settings) {
+                ::GlobalNamespace::IReadonlyBeatmapData* beatmapData, ::GlobalNamespace::BeatmapKey beatmapKey,
+                ::GlobalNamespace::BeatmapLevel* beatmapLevel, ::GlobalNamespace::GameplayModifiers* gameplayModifiers,
+                ::GlobalNamespace::PlayerSpecificSettings* playerSpecificSettings,
+                ::GlobalNamespace::EnvironmentInfoSO* originalEnvironmentInfo, bool screenDisplacementEffects) {
   auto* result = BeatmapDataTransformHelper_CreateTransformedBeatmapData(
-      beatmapData, beatmapLevel, gameplayModifiers, leftHanded, environmentEffectsFilterPreset,
-      environmentIntensityReductionOptions, settings);
+      beatmapData, beatmapKey, beatmapLevel, gameplayModifiers, playerSpecificSettings, originalEnvironmentInfo,
+      screenDisplacementEffects);
 
   // Essentially, here we cancel the original method. DO NOT call it IF it's a Chroma map
   if (!ChromaController::DoChromaHooks() || MultiplayerConnectedPlayerInstallerHookHolder::MultiplayerInvoked) {
     return result;
   }
 
-  if (auto customBeatmap = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapData>(result)) {
-    auto& beatmapAD = TracksAD::getBeatmapAD(customBeatmap.value()->customData);
+  if (auto customBeatmap = i2c::try_cast<CustomJSONData::CustomBeatmapData*>(result)) {
+    auto& beatmapAD = TracksAD::getBeatmapAD(customBeatmap->customData);
 
     if (!beatmapAD.valid) {
-      TracksAD::readBeatmapDataAD(*customBeatmap);
+      TracksAD::readBeatmapDataAD(customBeatmap);
     }
 
-    ChromaObjectDataManager::deserialize(*customBeatmap);
-    ChromaEventDataManager::deserialize(*customBeatmap);
-    ChromaEvents::deserialize(*customBeatmap);
+    ChromaObjectDataManager::deserialize(customBeatmap);
+    ChromaEventDataManager::deserialize(customBeatmap);
+    ChromaEvents::deserialize(customBeatmap);
   }
 
   //    auto* stackTrace = System::Diagnostics::StackTrace::New_ctor();
@@ -51,7 +50,7 @@ MAKE_HOOK_MATCH(BeatmapDataTransformHelper_CreateTransformedBeatmapData,
   //    ChromaLogger::Logger.debug("Frames: {}", stackTrace->frames->Length());
 
   //    if
-  //    (!stackTrace->GetFrame(2)->GetMethod()->get_Name()->Contains(il2cpp_utils::newcsstr("MultiplayerConnectedPlayerInstaller")))
+  //    (!stackTrace->GetFrame(2)->GetMethod()->get_Name()->Contains(StringW("MultiplayerConnectedPlayerInstaller")))
   //    {
 
   //    }

@@ -2,7 +2,10 @@
 
 #include "UnityEngine/Transform.hpp"
 #include "UnityEngine/SceneManagement/Scene.hpp"
-#include "beatsaber-hook/shared/utils/il2cpp-utils.hpp"
+#include "beatsaber-hook/shared/api.hpp"
+#include "beatsaber-hook/shared/members.hpp"
+#include "beatsaber-hook/shared/types.hpp"
+#include "beatsaber-hook/shared/utils.hpp"
 
 #include <algorithm>
 #include <string>
@@ -21,7 +24,7 @@ Chroma::GameObjectInfo::GameObjectInfo(UnityEngine::GameObject* gameObject) {
     } else {
       // Why doesnt GetSiblingIndex work on root objects?
       auto rootGameObjects = transformGameObject->get_scene().GetRootGameObjects();
-      index = rootGameObjects->IndexOf(transformGameObject);
+      index = rootGameObjects.index_of(transformGameObject);
     }
 
     nameList.emplace_back("[" + std::to_string(index) + "]" + static_cast<std::string>(transform->get_name()));
