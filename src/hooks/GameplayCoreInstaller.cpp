@@ -4,6 +4,18 @@
 #include "ChromaController.hpp"
 
 #include "GlobalNamespace/GameplayCoreInstaller.hpp"
+#include "GlobalNamespace/GameplayCoreSceneSetupData.hpp"
+#include "System/Threading/Tasks/Task.hpp"
+
+MAKE_HOOK_MATCH(GameplayCoreSceneSetupData_LoadTransformedBeatmapDataAsync,
+                &GlobalNamespace::GameplayCoreSceneSetupData::LoadTransformedBeatmapDataAsync,
+                System::Threading::Tasks::Task*, GlobalNamespace::GameplayCoreSceneSetupData* self) {
+  if (Chroma::ChromaController::DoChromaHooks()) {
+    // Rebuild the mutable track state on restart/replay, as the old game did.
+    self->_enableBeatmapDataCaching = false;
+  }
+  return GameplayCoreSceneSetupData_LoadTransformedBeatmapDataAsync(self);
+}
 
 MAKE_HOOK_MATCH(InstallBindings, &GlobalNamespace::GameplayCoreInstaller::InstallBindings, void,
                 GlobalNamespace::GameplayCoreInstaller* self) {
@@ -21,6 +33,7 @@ MAKE_HOOK_MATCH(InstallBindings, &GlobalNamespace::GameplayCoreInstaller::Instal
 }
 
 void InstallGameplayCoreInstallerHooks() {
+  INSTALL_HOOK(ChromaLogger::Logger, GameplayCoreSceneSetupData_LoadTransformedBeatmapDataAsync);
   INSTALL_HOOK(ChromaLogger::Logger, InstallBindings);
 }
 
