@@ -180,6 +180,12 @@ void ChromaLightSwitchEventEffect::Awake() {
 
 void Chroma::ChromaLightSwitchEventEffect::OnDestroy() {
   livingLightSwitch.erase(this);
+  for (auto& [_, tween] : ColorTweens) {
+    tween->Kill();
+    tween->PreviousEvent = nullptr;
+  }
+  ColorTweens.clear();
+
   static auto const* LightSwitchEventEffect_OnDestroy =
       il2cpp_utils::il2cpp_type_check::MetadataGetter<&LightSwitchEventEffect::OnDestroy>::methodInfo();
   il2cpp_utils::RunMethodRethrow<void, false>(this, LightSwitchEventEffect_OnDestroy);
