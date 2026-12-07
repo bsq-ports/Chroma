@@ -18,7 +18,6 @@
 #include "ChromaController.hpp"
 
 #include "tracks/shared/Animation/Easings.h"
-#include "tracks/shared/StaticHolders.hpp"
 #include "main.hpp"
 
 namespace Chroma {
@@ -40,7 +39,7 @@ struct ChromaGradientEvent {
                       float duration, GlobalNamespace::BasicBeatmapEventType eventType,
                       Functions easing = Functions::EaseLinear)
       : _initcolor(initcolor), _endcolor(endcolor), _start(start),
-        _duration(60.0f * duration / TracksStatic::bpmController->currentBpm), _event(eventType), _easing(easing) {}
+        _duration(duration), _event(eventType), _easing(easing) {}
 
   [[nodiscard]] constexpr Sombrero::FastColor Interpolate(bool& modified, float songTime) const;
 };
@@ -56,7 +55,8 @@ public:
   gradientMap Gradients;
 
   static Sombrero::FastColor AddGradient(ChromaEventData::GradientObjectData const& gradientObject,
-                                         GlobalNamespace::BasicBeatmapEventType id, float time);
+                                         GlobalNamespace::BasicBeatmapEventType id, float time,
+                                         GlobalNamespace::BeatmapCallbacksController* callbackController);
   DECLARE_STATIC_METHOD(Chroma::ChromaGradientController*, getInstance);
   DECLARE_STATIC_METHOD(void, clearInstance);
 
