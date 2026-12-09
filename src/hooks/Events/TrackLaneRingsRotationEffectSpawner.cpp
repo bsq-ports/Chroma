@@ -181,7 +181,7 @@ MAKE_HOOK_MATCH(TrackLaneRingsRotationEffectSpawner_HandleBeatmapObjectCallbackC
     float speed = chromaData.Speed.value_or(originalRotationFlexySpeed);
     float rotation = chromaData.Rotation.value_or(originalRotation);
 
-    float stepMult = chromaData.SpeedMult;
+    float stepMult = chromaData.StepMult;
     float propMult = chromaData.PropMult;
     float speedMult = chromaData.SpeedMult;
 
