@@ -185,8 +185,9 @@ std::unordered_map<int, std::vector<GlobalNamespace::ILightWithId*>> const& Ligh
   if (LightsPropagationGrouped) {
     return *LightsPropagationGrouped;
   }
-  // Keep track of order
-  std::unordered_map<int, std::vector<ILightWithId*>> lightsPreGroup;
+  // Propagation IDs follow the order in which groups first appear in the light list.
+  std::unordered_map<int, int> groupIds;
+  std::unordered_map<int, std::vector<ILightWithId*>> lightMap;
 
   auto managers = UnityEngine::Object::FindObjectsOfType<TrackLaneRingsManager*>();
 
@@ -215,19 +216,11 @@ std::unordered_map<int, std::vector<GlobalNamespace::ILightWithId*>> const& Ligh
       }
     }
 
-    auto& list = lightsPreGroup[z];
-    list.push_back(light);
+    auto const groupId = groupIds.try_emplace(z, static_cast<int>(groupIds.size())).first->second;
+    lightMap[groupId].push_back(light);
   }
 
-  auto& lightMap = LightsPropagationGrouped.emplace();
-
-  int i = 0;
-  for (auto&& [z, list] : lightsPreGroup) {
-    lightMap[i] = std::move(list);
-    i++;
-  }
-
-  return lightMap;
+  return LightsPropagationGrouped.emplace(std::move(lightMap));
 }
 
 void Chroma::LightColorizer::Colorize(bool refresh, std::optional<std::vector<GlobalNamespace::ILightWithId*>> const& selectLights,
