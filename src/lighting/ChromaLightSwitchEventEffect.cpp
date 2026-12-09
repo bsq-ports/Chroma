@@ -283,7 +283,8 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
 
         nextColor = *nextColorData * multiplierColor;
       } else {
-        nextColor = GetNormalColor(nextValue, boost);
+        // An uncolored fade target uses the environment palette, including its boost colors.
+        nextColor = LightSwitchEventEffect::GetNormalColor(nextValue, boost);
       }
 
       nextColor.a *= nextFloatValue; // MultAlpha
