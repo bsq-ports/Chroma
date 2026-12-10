@@ -53,26 +53,32 @@ void UpdateMirror(NoteControllerBase* noteController, GlobalNamespace::NoteContr
   }
 }
 
-MAKE_HOOK_MATCH(MirroredNoteController_UpdatePositionAndRotationGeneric,
-                &GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>::UpdatePositionAndRotation, void,
-                MirroredNoteController_1<INoteMirrorable*>* self) {
-  MirroredNoteController_UpdatePositionAndRotationGeneric(self);
+MAKE_HOOK_FIND_VERBOSE(MirroredNoteController_UpdatePositionAndRotationGeneric,
+                       il2cpp_utils::il2cpp_type_check::MetadataGetter<
+                           &GlobalNamespace::MirroredNoteController_1<INoteMirrorable*>::UpdatePositionAndRotation>::methodInfo(),
+                       void,
+                MirroredNoteController_1<INoteMirrorable*>* self, MethodInfo const* methodInfo) {
+  MirroredNoteController_UpdatePositionAndRotationGeneric(self, methodInfo);
 
-  // Do nothing if Chroma shouldn't run
-  if (!ChromaController::DoChromaHooks()) {
+  // Shared generic code can also run for the other specialization.
+  static auto* controllerClass = classof(MirroredNoteController_1<INoteMirrorable*>*);
+  if (!ChromaController::DoChromaHooks() || !self || !ASSIGNMENT_CHECK(controllerClass, self->klass)) {
     return;
   }
 
   UpdateMirror(self, reinterpret_cast<NoteControllerBase*>(self->followedNote));
 }
 
-MAKE_HOOK_MATCH(MirroredNoteController_UpdatePositionAndRotationCubeGeneric,
-                &GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>::UpdatePositionAndRotation, void,
-                MirroredNoteController_1<IGameNoteMirrorable*>* self) {
-  MirroredNoteController_UpdatePositionAndRotationCubeGeneric(self);
+MAKE_HOOK_FIND_VERBOSE(MirroredNoteController_UpdatePositionAndRotationCubeGeneric,
+                       il2cpp_utils::il2cpp_type_check::MetadataGetter<
+                           &GlobalNamespace::MirroredNoteController_1<IGameNoteMirrorable*>::UpdatePositionAndRotation>::methodInfo(),
+                       void,
+                MirroredNoteController_1<IGameNoteMirrorable*>* self, MethodInfo const* methodInfo) {
+  MirroredNoteController_UpdatePositionAndRotationCubeGeneric(self, methodInfo);
 
-  // Do nothing if Chroma shouldn't run
-  if (!ChromaController::DoChromaHooks()) {
+  // Shared generic code can also run for the other specialization.
+  static auto* controllerClass = classof(MirroredNoteController_1<IGameNoteMirrorable*>*);
+  if (!ChromaController::DoChromaHooks() || !self || !ASSIGNMENT_CHECK(controllerClass, self->klass)) {
     return;
   }
 
