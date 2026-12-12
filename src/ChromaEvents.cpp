@@ -111,8 +111,9 @@ void ChromaEvents::parseEventData(TracksAD::BeatmapAssociatedData& beatmapAD, Cu
         auto const& propName = componentDataIt.name.GetString();
         auto const& propData = componentDataIt.value.GetArray();
         auto point = beatmapAD.getPointDefinition(component, propName, Tracks::ffi::WrapBaseValueType::Float);
+        if (!point) continue;
 
-        componentData.emplace_back(propName, point);
+        componentData.emplace_back(propName, *point);
       }
     }
 
