@@ -39,7 +39,7 @@ static std::optional<NEVector::Vector4> MultiTrackGetPathColor(std::span<TrackW>
   bool valid = false;
   NEVector::Vector4 total = NEVector::Vector4{ 1, 1, 1, 1 };
 
-  for (auto track : tracks) {
+  for (auto const& track : tracks) {
     auto result = vectorExpression(track);
 
     if (result) {
@@ -78,9 +78,9 @@ static std::optional<Sombrero::FastColor> GetColorOffset(std::optional<PointDefi
         pathColor = Animation::multiplyVector4s(pathColors);
       }
 
-      auto trackColors = Animation::getPathPropertiesVec4(tracks, PropertyNames::Color, time);
-
-      auto trackColor = Animation::multiplyVector4s(trackColors);
+      // every track's property values in one FFI call
+      auto trackColor =
+          Animation::Combine(TrackW::GetPropertiesValuesW(tracks), &PropertiesValuesW::color, std::multiplies<>());
 
       colorVector = MultVector4Nullables(trackColor, pathColor);
 
@@ -88,14 +88,12 @@ static std::optional<Sombrero::FastColor> GetColorOffset(std::optional<PointDefi
       TrackW trackVal = tracks.front();
 
       if (!pathColor) {
-        auto colorPathProp = trackVal.GetPathPropertyNamed(PropertyNames::Color);
-        pathColor = colorPathProp.InterpolateVec4(time);
+        pathColor = trackVal.InterpolatePathProperty<NEVector::Vector4>(PropertyNames::Color, time);
       }
 
       std::optional<NEVector::Vector4> trackColor;
 
-      auto colorProp = trackVal.GetPropertyNamed(PropertyNames::Color);
-      auto color = colorProp.GetVec4(lastCheckedTime);
+      auto color = trackVal.GetPropertyValue<NEVector::Vector4>(PropertyNames::Color, lastCheckedTime);
       if (color) {
         trackUpdated = true;
         trackColor = color.value();

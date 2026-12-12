@@ -86,11 +86,9 @@ void Chroma::ChromaObjectDataManager::deserialize(CustomJSONData::CustomBeatmapD
       auto const& animationObjectDyn =
           customData.FindMember(v2 ? Chroma::NewConstants::V2_ANIMATION.data() : Chroma::NewConstants::ANIMATION.data());
       if (animationObjectDyn != customData.MemberEnd()) {
-        auto localColor =
-            beatmapAD.getPointDefinition(animationObjectDyn->value, v2 ? Chroma::NewConstants::V2_COLOR : Chroma::NewConstants::COLOR,
-                                         Tracks::ffi::WrapBaseValueType::Vec4);
-
-        chromaObjectData.LocalPathColor = localColor != nullptr ? std::make_optional(localColor) : std::nullopt;
+        chromaObjectData.LocalPathColor = beatmapAD.getPointDefinition(
+            animationObjectDyn->value, v2 ? Chroma::NewConstants::V2_COLOR : Chroma::NewConstants::COLOR,
+            Tracks::ffi::WrapBaseValueType::Vec4);
       }
     }
     auto const& tracks = TracksAD::getAD(objectDynData).tracks;

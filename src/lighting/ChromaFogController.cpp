@@ -72,24 +72,27 @@ void Chroma::ChromaFogController::Update() {
     CJDLogger::Logger.fmtLog<Paper::LogLevel::INF>("ChromaFog TransitionFogParams is null!");
     return;
   }
-  auto attenuation = _track.GetPropertyNamed(PropertyNames::Attentuation).GetFloat();
+  // all fog properties in one FFI call
+  auto const values = _track.GetPropertiesValuesW();
+
+  auto const& attenuation = values.attentuation;
   if (attenuation) {
     auto attenuationFloat = attenuation.value();
 
     _transitionFogParams->attenuation = fogAttenuationFix(attenuationFloat);
   }
 
-  auto offset = _track.GetPropertyNamed(PropertyNames::FogOffset).GetFloat();
+  auto const& offset = values.fogOffset;
   if (offset) {
     _transitionFogParams->offset = offset.value();
   }
 
-  auto startY = _track.GetPropertyNamed(PropertyNames::HeightFogStartY).GetFloat();
+  auto const& startY = values.heightFogStartY;
   if (startY) {
     _transitionFogParams->heightFogStartY = startY.value();
   }
 
-  auto height = _track.GetPropertyNamed(PropertyNames::HeightFogHeight).GetFloat();
+  auto const& height = values.heightFogHeight;
   if (height) {
     _transitionFogParams->heightFogHeight = height.value();
   }
