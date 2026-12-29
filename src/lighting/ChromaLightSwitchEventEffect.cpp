@@ -10,6 +10,7 @@
 #include "GlobalNamespace/EnvironmentColorType.hpp"
 #include "GlobalNamespace/MultipliedColorSO.hpp"
 #include "GlobalNamespace/ColorManager.hpp"
+#include "GlobalNamespace/ColorScheme.hpp"
 #include "GlobalNamespace/ColorBoostBeatmapEventData.hpp"
 
 #include "Tweening/SongTimeTweeningManager.hpp"
@@ -36,25 +37,6 @@ constexpr static GlobalNamespace::EnvironmentColorType GetLightColorTypeFromEven
     return EnvironmentColorType::ColorW;
   }
   return EnvironmentColorType::Color0;
-}
-
-Sombrero::FastColor GetNormalColorOld(ChromaLightSwitchEventEffect* l, int beatmapEventValue, bool colorBoost) {
-  switch (GetLightColorTypeFromEventDataValue(beatmapEventValue)) {
-  case EnvironmentColorType::Color0:
-    if (!colorBoost) {
-      return l->_lightColor0->color;
-    }
-    return l->_lightColor0Boost->color;
-  case EnvironmentColorType::Color1:
-    if (!colorBoost) {
-      return l->_lightColor1->color;
-    }
-    return l->_lightColor1Boost->color;
-  case EnvironmentColorType::ColorW:
-    return l->_colorManager->ColorForType(EnvironmentColorType::ColorW, colorBoost);
-  default:
-    return l->_lightColor0->color;
-  }
 }
 
 // constructor of ChromaLightSwitchEventEffect
@@ -269,11 +251,15 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
       }
 
       std::optional<Sombrero::FastColor> nextColorData = nextEventData != nullptr ? nextEventData->ColorData : std::nullopt;
-      if (nextColorData) {
-        nextColor = nextColorData->Alpha(nextColorData->a * nextColor.a);
+      // A shared colorizer can hold another effect's palette.
+      if (!nextColorData && nextColorType != EnvironmentColorType::ColorW && lightColorizer->_lightSwitchEventEffect == this) {
+        nextColorData = lightColorizer->GetOriginalColor(nextColorType == EnvironmentColorType::Color1, boost);
       }
 
-      if (nextColorType != EnvironmentColorType::ColorW && nextColorData) {
+      if (nextColorType == EnvironmentColorType::ColorW) {
+        auto* scheme = _colorManager->_colorScheme;
+        nextColor = boost && scheme->_supportsEnvironmentColorBoost ? scheme->_environmentColorWBoost : scheme->_environmentColorW;
+      } else if (nextColorData) {
         Sombrero::FastColor multiplierColor;
         if (boost) {
           multiplierColor = nextColorType == EnvironmentColorType::Color1 ? _lightColor1BoostMult : _lightColor0BoostMult;
@@ -283,7 +269,6 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
 
         nextColor = *nextColorData * multiplierColor;
       } else {
-        // An uncolored fade target uses the environment palette, including its boost colors.
         nextColor = LightSwitchEventEffect::GetNormalColor(nextValue, boost);
       }
 
