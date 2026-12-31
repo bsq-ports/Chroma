@@ -168,13 +168,17 @@ void Chroma::Component::StartEvent(GlobalNamespace::BeatmapCallbacksController* 
                                    CustomJSONData::CustomEventData* customEventData,
                                    ChromaEvents::AnimateComponentEventData const& eventAD) {
 
+  auto const& bpmController = TracksStatic::bpmController;
+  if (!callbackController || !bpmController || bpmController->_beatmapCallbacksController != callbackController) {
+    return;
+  }
   auto beatmap = callbackController->_beatmapData;
   auto customBeatmap = il2cpp_utils::cast<CustomJSONData::CustomBeatmapData>(beatmap);
   auto& beatmapAD = TracksAD::getBeatmapAD(customBeatmap->customData);
 
   auto duration = eventAD.duration;
 
-  auto bpm = TracksStatic::bpmController->currentBpm; // spawnController->get_currentBpm()
+  auto bpm = bpmController->currentBpm;
 
   duration = 60.0F * duration / bpm;
 
