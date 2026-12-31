@@ -121,15 +121,7 @@ void Chroma::ChromaEventDataManager::deserialize(CustomJSONData::CustomBeatmapDa
       auto lerpTypeStr = getIfExistsOpt<std::string>(optionalDynData, v2 ? NewConstants::V2_LERP_TYPE : NewConstants::LERP_TYPE);
 
       if (lerpTypeStr) {
-        LerpType lerpType;
-
-        if (easingString->empty()) {
-          lerpType = LerpType::RGB;
-        } else {
-          lerpType = LerpTypeFromString(*easingString);
-        }
-
-        chromaEventData.LerpType = lerpType;
+        chromaEventData.LerpType = LerpTypeFromString(*lerpTypeStr);
       }
 
       auto lightId = unwrappedData.FindMember(v2 ? NewConstants::V2_LIGHT_ID.data() : NewConstants::LIGHT_ID.data());
