@@ -72,6 +72,14 @@ public:
 
   [[nodiscard]] LightColorPalette getColor() const;
 
+  [[nodiscard]] std::optional<Sombrero::FastColor> GetOriginalColor(bool color1, bool boost) const {
+    auto const& original = _originalColors[(boost ? 2 : 0) + (color1 ? 1 : 0)];
+    if (!original) {
+      return std::nullopt;
+    }
+    return original->_color;
+  }
+
   static void GlobalColorize(std::optional<std::vector<GlobalNamespace::ILightWithId*>> const& selectLights,
                              LightColorOptionalPalette const& colors) {
     GlobalColorize(true, selectLights, colors);
