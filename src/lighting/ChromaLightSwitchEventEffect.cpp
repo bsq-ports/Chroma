@@ -141,7 +141,8 @@ void Chroma::ChromaLightSwitchEventEffect::HandleEvent(GlobalNamespace::BasicBea
 
     auto const& gradient = chromaData.GradientObject;
     if (gradient) {
-      color = ChromaGradientController::AddGradient(gradient.value(), beatmapEventData->basicBeatmapEventType, beatmapEventData->_time_k__BackingField);
+      color = ChromaGradientController::AddGradient(gradient.value(), beatmapEventData->basicBeatmapEventType,
+                                                   beatmapEventData->_time_k__BackingField, _beatmapCallbacksController);
     }
 
     std::optional<Sombrero::FastColor> const& colorData = chromaData.ColorData;
