@@ -228,14 +228,21 @@ Chroma::LightEventTimeline::Entry const* Chroma::LightEventTimeline::FindNext(in
   int next = static_cast<int>(events.size());
   auto search = [&](std::vector<int> const& indices) {
     auto it = std::ranges::upper_bound(indices, index);
-    if (it != indices.end()) {
-      next = std::min(next, *it);
+    if (it == indices.end()) {
+      return false;
     }
+    next = std::min(next, *it);
+    return true;
+  };
+  auto searchLight = [&](int id) {
+    auto it = forLight.find(id);
+    return it != forLight.end() && search(it->second);
   };
 
   search(forAllLights);
-  if (auto it = forLight.find(lightId); it != forLight.end()) {
-    search(it->second);
+  // An event for light -1 counts for lights that no later event names
+  if (!searchLight(lightId)) {
+    searchLight(-1);
   }
   return next < events.size() ? &events[next] : nullptr;
 }
