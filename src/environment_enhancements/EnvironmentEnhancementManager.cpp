@@ -501,7 +501,9 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
     profiler.endTimer();
   }
 
-  geometryMerger.Merge();
+  bool playerMoves =
+      std::ranges::any_of(customBeatmapData->customEventDatas, [](auto* event) { return event->type == "AssignPlayerToTrack"; });
+  geometryMerger.Merge(!playerMoves);
 
   // Record all end time
   auto finish = std::chrono::high_resolution_clock::now();

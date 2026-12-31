@@ -2,6 +2,7 @@
 #include "ChromaLogger.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <numbers>
@@ -27,7 +28,7 @@ namespace {
 // Fewer aren't worth merging
 constexpr size_t MIN_PIECES = 100;
 // Unity's sphere has 768 triangles, so distant ones use the first of these that still looks round
-constexpr int SPHERE_SIDES[] = { 10, 14, 20, 26 };
+constexpr std::array SPHERE_SIDES = { 10, 14, 20, 26 };
 // How far a simpler sphere may be from round, in radians as the player sees it
 constexpr float MAX_SPHERE_ERROR = 0.0026F;
 
@@ -39,19 +40,22 @@ Mesh* GetSphereMesh(int around) {
   }
 
   int down = around / 2;
-  ArrayW<Vector3> vertices((around + 1) * (down + 1));
-  ArrayW<Vector3> normals(vertices.size());
-  ArrayW<Vector2> uv(vertices.size());
+  int count = (around + 1) * (down + 1);
+  ArrayW<Vector3> vertices(count);
+  ArrayW<Vector3> normals(count);
+  ArrayW<Vector2> uv(count);
   std::vector<int> triangles;
 
   for (int y = 0; y <= down; y++) {
-    float height = std::numbers::pi_v<float> * (static_cast<float>(y) / down - 0.5F);
+    float v = static_cast<float>(y) / static_cast<float>(down);
+    float height = std::numbers::pi_v<float> * (v - 0.5F);
     for (int x = 0; x <= around; x++) {
-      float angle = 2 * std::numbers::pi_v<float> * x / around;
-      int i = y * (around + 1) + x;
+      float u = static_cast<float>(x) / static_cast<float>(around);
+      float angle = 2 * std::numbers::pi_v<float> * u;
+      int i = (y * (around + 1)) + x;
       normals[i] = Vector3(std::cos(height) * std::cos(angle), std::sin(height), std::cos(height) * std::sin(angle));
       vertices[i] = Vector3(normals[i].x / 2, normals[i].y / 2, normals[i].z / 2);
-      uv[i] = Vector2(static_cast<float>(x) / around, static_cast<float>(y) / down);
+      uv[i] = Vector2(u, v);
 
       if (x == around || y == down) {
         continue;
@@ -80,7 +84,7 @@ Mesh* SimplifySphere(Mesh* sphere, Bounds bounds) {
   float apparentRadius = radius / std::max(bounds.get_center().get_magnitude() - radius, 0.5F);
 
   for (int sides : SPHERE_SIDES) {
-    if (apparentRadius * (1 - std::cos(std::numbers::pi_v<float> / sides)) < MAX_SPHERE_ERROR) {
+    if (apparentRadius * (1 - std::cos(std::numbers::pi_v<float> / static_cast<float>(sides))) < MAX_SPHERE_ERROR) {
       return GetSphereMesh(sides);
     }
   }
@@ -97,7 +101,7 @@ void Chroma::GeometryMerger::Remove(GameObject* geometry) {
   std::erase(geometries, geometry);
 }
 
-void Chroma::GeometryMerger::Merge() const {
+void Chroma::GeometryMerger::Merge(bool simplifySpheres) const {
   if (geometries.size() < MIN_PIECES) {
     return;
   }
@@ -110,10 +114,10 @@ void Chroma::GeometryMerger::Merge() const {
       continue;
     }
 
-    auto renderer = geometry->GetComponent<MeshRenderer*>();
+    auto* renderer = geometry->GetComponent<MeshRenderer*>();
     auto bounds = renderer->get_bounds();
     auto mesh = geometry->GetComponent<MeshFilter*>()->get_sharedMesh();
-    if (mesh->get_name() == "Sphere") {
+    if (simplifySpheres && mesh->get_name() == "Sphere") {
       mesh = SimplifySphere(mesh, bounds);
     }
 
@@ -131,16 +135,16 @@ void Chroma::GeometryMerger::Merge() const {
     ArrayW<CombineInstance> instances(pieces.size());
     std::ranges::copy(pieces | std::views::values, instances.begin());
 
-    auto mesh = Mesh::New_ctor();
+    auto* mesh = Mesh::New_ctor();
     mesh->set_indexFormat(Rendering::IndexFormat::UInt32);
     mesh->CombineMeshes(instances, true, true);
     createdMeshes.emplace_back(mesh);
 
-    auto merged = GameObject::New_ctor("MergedGeometry");
+    auto* merged = GameObject::New_ctor("MergedGeometry");
     merged->set_layer(geometries.front()->get_layer());
     merged->AddComponent<MeshFilter*>()->set_sharedMesh(mesh);
 
-    auto renderer = merged->AddComponent<MeshRenderer*>();
+    auto* renderer = merged->AddComponent<MeshRenderer*>();
     renderer->set_sharedMaterial(material);
     renderer->set_shadowCastingMode(Rendering::ShadowCastingMode::Off);
     renderer->set_receiveShadows(false);
