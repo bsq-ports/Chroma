@@ -180,13 +180,8 @@ void Chroma::ChromaEventDataManager::deserialize(CustomJSONData::CustomBeatmapDa
         getIfExistsOpt<bool>(optionalDynData, v2 ? NewConstants::V2_LOCK_POSITION : NewConstants::LOCK_POSITION, false);
   }
 
-  // Horrible stupid logic to get next same type event per light id
-  // what am i even doing anymore
-  std::unordered_map<int, std::unordered_map<int, CustomJSONData::CustomBeatmapEventData*>> allNextSameTypes;
-  if (beatmapEventDatas.size() == 0) {
-    return;
-  }
-  for (auto* beatmapEventData : std::ranges::reverse_view(beatmapEventDatas)) {
+  std::unordered_map<int, std::shared_ptr<LightEventTimeline>> timelines;
+  for (auto* beatmapEventData : beatmapEventDatas) {
     auto basicBeatmapEventDataOpt = il2cpp_utils::try_cast<CustomJSONData::CustomBeatmapEventData>(beatmapEventData);
     if (!basicBeatmapEventDataOpt) {
       continue;
@@ -198,26 +193,48 @@ void Chroma::ChromaEventDataManager::deserialize(CustomJSONData::CustomBeatmapDa
     }
 
     auto& currentEventData = getLightAD(basicBeatmapEventData->customData);
-
-    int type = (int)basicBeatmapEventData->basicBeatmapEventType.value__;
-    auto& nextSameTypes = allNextSameTypes[type];
-
-    if (currentEventData.NextSameTypeEvent.empty()) {
-      for (auto const& [k, v] : nextSameTypes) {
-        currentEventData.NextSameTypeEvent[k] = std::pair(v, &getLightAD(v->customData));
-      }
+    auto& timeline = timelines[(int)basicBeatmapEventData->basicBeatmapEventType.value__];
+    if (!timeline) {
+      timeline = std::make_shared<LightEventTimeline>();
     }
 
-    auto const& ids = currentEventData.LightID;
-    if (ids == std::nullopt) {
-      nextSameTypes[-1] = basicBeatmapEventData;
-      for (auto [key, _] : nextSameTypes) {
-        nextSameTypes[key] = basicBeatmapEventData;
-      }
-    } else {
-      for (auto id : *ids) {
-        nextSameTypes[id] = basicBeatmapEventData;
-      }
+    currentEventData.TimelineIndex = timeline->Add({ basicBeatmapEventData, &currentEventData }, currentEventData.LightID);
+    currentEventData.Timeline = timeline;
+  }
+}
+
+int Chroma::LightEventTimeline::Add(Entry entry, std::optional<std::vector<int>> const& lightIds) {
+  int index = static_cast<int>(events.size());
+  events.push_back(entry);
+  if (!lightIds) {
+    forAllLights.push_back(index);
+  } else {
+    for (auto id : *lightIds) {
+      forLight[id].push_back(index);
     }
   }
+  return index;
+}
+
+Chroma::LightEventTimeline::Entry const* Chroma::LightEventTimeline::FindNext(int index, int lightId) const {
+  int next = static_cast<int>(events.size());
+  auto search = [&](std::vector<int> const& indices) {
+    auto it = std::ranges::upper_bound(indices, index);
+    if (it == indices.end()) {
+      return false;
+    }
+    next = std::min(next, *it);
+    return true;
+  };
+  auto searchLight = [&](int id) {
+    auto it = forLight.find(id);
+    return it != forLight.end() && search(it->second);
+  };
+
+  search(forAllLights);
+  // An event for light -1 counts for lights that no later event names
+  if (!searchLight(lightId)) {
+    searchLight(-1);
+  }
+  return next < events.size() ? &events[next] : nullptr;
 }

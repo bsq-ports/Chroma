@@ -220,21 +220,12 @@ void ChromaLightSwitchEventEffect::Refresh(bool hard, std::optional<std::vector<
 
       auto const* eventData = getLightAD(previousEvent);
 
-      auto const& nextSameTypesDict = eventData != nullptr ? &eventData->NextSameTypeEvent : nullptr;
-
       BasicBeatmapEventData* nextSameTypeEvent = nullptr;
       ChromaEventData* nextEventData = nullptr;
-      if (nextSameTypesDict == nullptr) {
+      if (eventData == nullptr) {
         nextSameTypeEvent = static_cast<BasicBeatmapEventData*>(previousEvent->nextSameTypeEventData);
-      } else if (nextSameTypesDict->contains(tween->id)) {
-        auto [tempNextSameTypeEvent, tempNextEventData] = nextSameTypesDict->at(tween->id);
-        // optimization, grab early
-        nextEventData = tempNextEventData;
-
-        nextSameTypeEvent = il2cpp_utils::try_cast<BasicBeatmapEventData>(tempNextSameTypeEvent).value_or(nullptr);
-
-      } else if (nextSameTypesDict->contains(-1)) {
-        auto [tempNextSameTypeEvent, tempNextEventData] = nextSameTypesDict->at(-1);
+      } else if (auto const* next = eventData->Timeline ? eventData->Timeline->FindNext(eventData->TimelineIndex, tween->id) : nullptr) {
+        auto [tempNextSameTypeEvent, tempNextEventData] = *next;
         // optimization, grab early
         nextEventData = tempNextEventData;
         nextSameTypeEvent = il2cpp_utils::try_cast<BasicBeatmapEventData>(tempNextSameTypeEvent).value_or(nullptr);
