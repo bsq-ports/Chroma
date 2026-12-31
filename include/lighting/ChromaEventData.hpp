@@ -5,7 +5,10 @@
 #include "tracks/shared/Animation/Easings.h"
 
 #include <functional>
+#include <memory>
+#include <optional>
 #include <unordered_map>
+#include <vector>
 
 #include "sombrero/shared/ColorUtils.hpp"
 
@@ -18,6 +21,24 @@ class BeatmapObjectSpawnController;
 }; // namespace GlobalNamespace
 
 namespace Chroma {
+class ChromaEventData;
+
+// The light events of one type, in the order they happen
+class LightEventTimeline {
+public:
+  using Entry = std::pair<GlobalNamespace::BeatmapEventData*, ChromaEventData*>;
+
+  int Add(Entry entry, std::optional<std::vector<int>> const& lightIds);
+
+  // The first event after `index` that changes this light, or nullptr
+  Entry const* FindNext(int index, int lightId) const;
+
+private:
+  std::vector<Entry> events;
+  std::vector<int> forAllLights;
+  std::unordered_map<int, std::vector<int>> forLight;
+};
+
 class ChromaEventData {
 public:
   ChromaEventData() = default;
@@ -78,7 +99,9 @@ public:
 
   bool LockPosition;
 
-  std::unordered_map<int, std::pair<GlobalNamespace::BeatmapEventData*, ChromaEventData*>> NextSameTypeEvent;
+  std::shared_ptr<LightEventTimeline> Timeline;
+
+  int TimelineIndex = 0;
 };
 
 class ChromaEventDataManager {
