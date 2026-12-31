@@ -29,6 +29,7 @@
 #include "ChromaComponentManager.hpp"
 #include "lighting/LegacyLightHelper.hpp"
 #include "environment_enhancements/EnvironmentEnhancementManager.hpp"
+#include "environment_enhancements/GeometryMerger.hpp"
 #include "environment_enhancements/MaterialsManager.hpp"
 #include "lighting/ChromaGradientController.hpp"
 #include "hooks/TrackLaneRingsManager.hpp"
@@ -121,6 +122,7 @@ void ChromaController::OnActiveSceneChanged(UnityEngine::SceneManagement::Scene 
     ParticleColorizer::Reset();
     LightIdRegisterer::Reset();
     MaterialsManager::Reset();
+    GeometryMerger::Reset();
   }
 
   else if (newScene.IsValid() && newScene.get_name() != "GameCore" && newScene.get_name() != "EmptyTransition") {

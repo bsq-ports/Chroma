@@ -5,6 +5,7 @@
 #include "main.hpp"
 #include "environment_enhancements/EnvironmentEnhancementManager.hpp"
 #include "environment_enhancements/GeometryFactory.hpp"
+#include "environment_enhancements/GeometryMerger.hpp"
 #include "environment_enhancements/MaterialAnimator.hpp"
 #include "environment_enhancements/LegacyEnvironmentRemoval.hpp"
 #include "environment_enhancements/ComponentInitializer.hpp"
@@ -245,6 +246,7 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
 
   MaterialsManager materialsManager(dynData, trackBeatmapAD, v2);
   GeometryFactory geometryFactory(materialsManager, v2);
+  GeometryMerger geometryMerger;
 
   GetAllGameObjects();
   auto rings = UnityEngine::Resources::FindObjectsOfTypeAll<GlobalNamespace::TrackLaneRingsManager*>();
@@ -450,9 +452,14 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
 
       ComponentInitializer::InitializeCustomComponents(gameObject, gameObjectDataVal, v2);
 
+      if (geometryMember != gameObjectDataVal.MemberEnd() && parametricBoxController == nullptr) {
+        geometryMerger.Add(gameObject);
+      }
+
       GameObjectTrackController* controller = nullptr;
 
       if (!tracks.empty()) {
+        geometryMerger.Remove(gameObject);
         controller = GameObjectTrackController::HandleTrackData(gameObject, tracks, noteLinesDistance, v2, true).value_or(nullptr);
       }
 
@@ -493,6 +500,10 @@ void EnvironmentEnhancementManager::Init(CustomJSONData::CustomBeatmapData* cust
     // Record end time
     profiler.endTimer();
   }
+
+  bool playerMoves =
+      std::ranges::any_of(customBeatmapData->customEventDatas, [](auto* event) { return event->type == "AssignPlayerToTrack"; });
+  geometryMerger.Merge(!playerMoves);
 
   // Record all end time
   auto finish = std::chrono::high_resolution_clock::now();
